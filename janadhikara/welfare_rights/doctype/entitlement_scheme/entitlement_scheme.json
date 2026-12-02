@@ -1,0 +1,213 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "field:scheme_name",
+ "creation": "2026-12-02 19:22:29.279508",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "scheme_name",
+  "applies_at",
+  "active",
+  "allowed_days",
+  "description",
+  "cb1",
+  "eligibility_in_words",
+  "min_age",
+  "max_age",
+  "gender",
+  "marital_status",
+  "needs_disability",
+  "receiving_field",
+  "sb_papers",
+  "papers",
+  "sb_card",
+  "raise_card",
+  "demo_batch"
+ ],
+ "fields": [
+  {
+   "fieldname": "scheme_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Scheme",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "Person",
+   "fieldname": "applies_at",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Applies to",
+   "options": "Person\nHousehold"
+  },
+  {
+   "default": "1",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Active"
+  },
+  {
+   "fieldname": "allowed_days",
+   "fieldtype": "Int",
+   "label": "Allowed days (working days)"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "eligibility_in_words",
+   "fieldtype": "Small Text",
+   "label": "Who is eligible, in plain words"
+  },
+  {
+   "fieldname": "min_age",
+   "fieldtype": "Int",
+   "label": "From age"
+  },
+  {
+   "fieldname": "max_age",
+   "fieldtype": "Int",
+   "label": "Up to age"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "label": "Only for",
+   "options": "\nMale\nFemale"
+  },
+  {
+   "fieldname": "marital_status",
+   "fieldtype": "Data",
+   "label": "Marital status (if it matters)"
+  },
+  {
+   "default": "0",
+   "fieldname": "needs_disability",
+   "fieldtype": "Check",
+   "label": "Only for persons with disability"
+  },
+  {
+   "fieldname": "receiving_field",
+   "fieldtype": "Data",
+   "label": "Line list question (field) that tells they already receive it"
+  },
+  {
+   "fieldname": "sb_papers",
+   "fieldtype": "Section Break",
+   "label": "Papers needed"
+  },
+  {
+   "fieldname": "papers",
+   "fieldtype": "Table",
+   "label": "Papers needed",
+   "options": "Entitlement Scheme Paper"
+  },
+  {
+   "fieldname": "sb_card",
+   "fieldtype": "Section Break",
+   "label": "Cockpit card"
+  },
+  {
+   "default": "0",
+   "fieldname": "raise_card",
+   "fieldtype": "Check",
+   "label": "Open a CO card for each eligible person or household not yet receiving it"
+  },
+  {
+   "fieldname": "demo_batch",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Demo batch",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-02 19:22:29.279508",
+ "modified_by": "Administrator",
+ "module": "Welfare Rights",
+ "name": "Entitlement Scheme",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "ORW",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "scheme_name",
+ "track_changes": 1
+}

@@ -32,6 +32,11 @@ const routes = [
     component: () => import('@/pages/Worklist.vue'),
   },
   {
+    path: '/cockpit',
+    name: 'Cockpit',
+    component: () => import('@/pages/Cockpit.vue'),
+  },
+  {
     path: '/help',
     name: 'Help',
     component: () => import('@/pages/Help.vue'),
