@@ -32,9 +32,11 @@ const routes = [
     component: () => import('@/pages/Worklist.vue'),
   },
   {
-    path: '/help',
+    // /help shows the topic cards; /help/<topic> opens one topic
+    path: '/help/:topicId?',
     name: 'Help',
     component: () => import('@/pages/Help.vue'),
+    props: true,
   },
   {
     path: '/support',

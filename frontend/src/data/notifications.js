@@ -18,6 +18,17 @@ export const notificationsResource = useCall({
   cacheKey: 'janadhikara-notifications',
 })
 
+// The first load, shared: the sidebar and realtime.js both ask for it as a page opens, and a second fetch started
+// while the first is running cancels it (frappe-ui logs that as an AbortError). Later refreshes use reload().
+let firstLoad = null
+export function loadNotifications() {
+  if (notificationsResource.data) return Promise.resolve()
+  firstLoad ??= notificationsResource.fetch().catch(() => {
+    firstLoad = null // let the next caller try again
+  })
+  return firstLoad
+}
+
 // Only my own notifications: the Administrator account can read every user's logs,
 // but "Mark all read" only touches its own - the others' would sit unread forever.
 export const notificationLogs = computed(() =>

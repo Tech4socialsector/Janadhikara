@@ -31,6 +31,7 @@ import { useRoute } from 'vue-router'
 import { pageTitle } from '@/data/pageTitle'
 import { t } from '@/utils/translate'
 import { findModuleByRoute } from '@/data/modules'
+import { GUIDE_SECTIONS } from '@/data/helpGuideContent'
 import { findSettingsEntryByRoute } from '@/data/settingsEntries'
 
 // Rebuilt from the current route + module metadata rather than pages
@@ -48,7 +49,10 @@ const crumbs = computed(() => {
   // The app's own pages: Home / <page>
   if (route.name === 'Dashboard') return [home, { label: t('Dashboard') }]
   if (route.name === 'Worklist') return [home, { label: t('Worklist') }]
-  if (route.name === 'Help') return [home, { label: t('Help') }]
+  if (route.name === 'Help') {
+    const topic = GUIDE_SECTIONS.find((s) => s.id === route.params.topicId)
+    return topic ? [home, { label: t('Help'), to: { name: 'Help' } }, { label: t(topic.title) }] : [home, { label: t('Help') }]
+  }
   if (route.name === 'SyncData') return [home, { label: t('Sync Data') }]
   if (route.name === 'OfflineEdit' || route.name === 'OfflineRecord') return [home, { label: t('Sync Data'), to: { name: 'SyncData' } }, { label: pageTitle.value || t('Record') }]
   // The support desk: Home / Support, then a new ticket or the ticket itself

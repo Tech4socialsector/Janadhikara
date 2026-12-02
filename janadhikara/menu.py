@@ -23,6 +23,27 @@ PAGES = {
 }
 SYNC_ROLES = "ORW\nProgram Coordinator\nProgram Manager\nOrganization Admin"
 
+# The line shown under an item's name on Home when its row has no description of its own. Keyed by doctype / page name
+# (a city's own doctype is found by the name it is shown under).
+ITEM_DESCRIPTIONS = {
+	"Partner Details": "Partners and their workers",
+	"Partner Profile": "Partners and their workers",
+	"Announcement": "Messages shown on Home",
+	"AI Guide Section": "What the assistant is told about the app",
+	"Settlement": "Basti baseline",
+	"Settlement Profile": "Basti baseline",
+	"Household Profile": "Family details",
+	"Individual Profile": "Person-level answers",
+	"Entitlement Scheme": "Scheme eligibility rules",
+	"Entitlement Match": "Who qualifies",
+	"Entitlement Application": "Applications and progress",
+	"Dashboard": "Numbers and charts",
+	"Worklist": "Your tasks and calendar",
+	"Sync Data": "Upload or download data",
+	"Help": "How every page works",
+	"Support": "Raise and follow requests",
+}
+
 # Sidebar icon per doctype (Lucide names)
 ITEM_ICONS = {
 	"Settlement": "map-pin",
@@ -44,6 +65,9 @@ ITEM_ICONS = {
 	"Cluster": "network",
 	"Question Bank": "list-checks",
 	"AI Guide Instruction": "book-open",
+	"Entitlement Scheme": "gift",
+	"Entitlement Match": "badge-check",
+	"Entitlement Application": "file-check",
 }
 
 
@@ -57,6 +81,7 @@ def _page(name, roles=None):
 
 DATA = "Base Line"
 PROGRAMME = "Dashboard & Reports"
+ENTITLEMENTS = "Entitlements"
 # the names these two groups had in earlier releases (a site that already has them keeps them)
 LEGACY = {DATA: ("Data Collection",), PROGRAMME: ("Programme Management",)}
 
@@ -68,6 +93,8 @@ GROUPS = [
 		[_page("Dashboard"), _page("Worklist"), _page("Sync Data", SYNC_ROLES)]),
 	(DATA, "Collect, manage and track programme data.", "clipboard-list", "Blue", 0,
 		[_doctype("Settlement"), _doctype("Household Profile"), _doctype("Individual Profile")]),
+	(ENTITLEMENTS, "Schemes people can apply for, who is eligible and their applications.", "gift", "Red", 0,
+		[_doctype("Entitlement Scheme", "Schemes"), _doctype("Entitlement Match", "Eligible Schemes"), _doctype("Entitlement Application", "Applications")]),
 	("Help & Support", "Get help, raise issues and track requests.", "life-buoy", "Purple", 0, [_page("Help"), _page("Support")]),
 ]
 # where a module of the old App Module Setting went

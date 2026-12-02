@@ -27,6 +27,8 @@ function isUntouched(field, value) {
 }
 
 export async function childTableErrors(tableField, rows, parentValues) {
+  // A read-only table (the application timeline, say) is filled in by the server, not by the person: nothing to check
+  if (tableField.read_only) return []
   const meta = await loadDoctypeMeta(tableField.options)
   if (!meta) return []
 
@@ -43,7 +45,7 @@ export async function childTableErrors(tableField, rows, parentValues) {
 
   list.forEach((row, i) => {
     const n = i + 1
-    if (entryFields.every((f) => isUntouched(f, row[f.fieldname]))) {
+    if (entryFields.length && entryFields.every((f) => isUntouched(f, row[f.fieldname]))) {
       errors.push(`${tableLabel}, row ${n} is empty - please fill it in or remove the row.`)
       return
     }

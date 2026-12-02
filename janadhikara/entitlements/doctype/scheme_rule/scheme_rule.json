@@ -1,0 +1,78 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entitlements",
+ "name": "Scheme Rule",
+ "owner": "Administrator",
+ "field_order": [
+  "group_no",
+  "rule_doctype",
+  "rule_field",
+  "operator",
+  "value",
+  "rule_label"
+ ],
+ "fields": [
+  {
+   "fieldname": "group_no",
+   "fieldtype": "Int",
+   "label": "Group",
+   "default": "1",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Rules with the same group number must ALL be met. A person qualifies if ANY group is met."
+  },
+  {
+   "fieldname": "rule_doctype",
+   "fieldtype": "Link",
+   "label": "Record type",
+   "options": "DocType",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "The profile the answer lives on (individual, household or settlement)."
+  },
+  {
+   "fieldname": "rule_field",
+   "fieldtype": "Autocomplete",
+   "label": "Question / field",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "operator",
+   "fieldtype": "Select",
+   "label": "Condition",
+   "options": "=\n!=\n>\n>=\n<\n<=\nin\nnot in\nbetween\ncontains\nis set\nis not set",
+   "default": "=",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "value",
+   "fieldtype": "Data",
+   "label": "Value",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "For in / not in, separate with commas. For between, write two numbers like 18,59."
+  },
+  {
+   "fieldname": "rule_label",
+   "fieldtype": "Data",
+   "label": "Shown as",
+   "description": "Plain wording workers see, e.g. Age 60 or above. Filled in automatically if left empty."
+  }
+ ],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "istable": 1,
+ "editable_grid": 1
+}

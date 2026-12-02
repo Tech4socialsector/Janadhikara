@@ -1,10 +1,8 @@
 <template>
   <div class="fixed inset-0 flex flex-col bg-gray-50 pt-[env(safe-area-inset-top)] dark:bg-gray-900">
     <div class="flex flex-shrink-0 items-center gap-2 border-b bg-white px-3 py-3 dark:border-gray-800 dark:bg-gray-900">
-      <!-- Back on every page except Home (where there is nowhere to go back to). -->
-      <Button v-if="canGoBack" variant="ghost" size="sm" icon="arrow-left" aria-label="Back" class="-ml-1 flex-shrink-0" @click="goBack" />
-      <!-- The app icon goes Home. -->
-      <router-link v-if="!canGoBack" :to="{ name: 'Home' }" class="flex flex-shrink-0 items-center" aria-label="Home">
+      <!-- No back arrow here: the phone's own Back button goes back. The app icon goes Home. -->
+      <router-link :to="{ name: 'Home' }" class="flex flex-shrink-0 items-center" aria-label="Home">
         <img
           v-if="appLogo"
           :src="appLogo"
@@ -56,7 +54,6 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import { Button, FeatherIcon } from 'frappe-ui'
 import AwesomeBar from '@/components/AwesomeBar.vue'
 import NetworkPill from '@/components/NetworkPill.vue'
@@ -74,22 +71,12 @@ import { pageTitle } from '@/data/pageTitle'
 import { showSettingsDialog } from '@/data/settingsDialog'
 import { unreadCount, toggleNotifications } from '@/data/notifications'
 
-const route = useRoute()
-const router = useRouter()
 const theme = computed({
   get: () => currentTheme.value,
   set: (v) => (currentTheme.value = v),
 })
 function refreshApp() {
   window.location.reload()
-}
-const canGoBack = computed(() => route.name !== 'Home')
-
-// One step back through the app's own history; if this page was opened directly
-// (a link, a push alert) there is none, so go Home instead of leaving the app.
-function goBack() {
-  if (window.history.state?.back) router.back()
-  else router.push({ name: 'Home' })
 }
 
 </script>

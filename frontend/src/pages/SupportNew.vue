@@ -7,7 +7,7 @@
       </template>
       <template #actions>
         <div class="hidden items-center gap-2 sm:flex">
-          <Button variant="subtle" @click="router.push({ name: 'SupportDesk' })">{{ t('Cancel') }}</Button>
+          <Button variant="subtle" @click="goBack(router, { name: 'SupportDesk' })">{{ t('Cancel') }}</Button>
           <Button variant="solid" :loading="saving" @click="submit">{{ t('Submit ticket') }}</Button>
         </div>
       </template>
@@ -66,7 +66,7 @@
 
     <!-- On a phone the actions stay in reach at the bottom -->
     <div class="sticky bottom-[calc(var(--mobile-nav-h,56px)-5rem)] z-10 -mx-4 -mb-[calc(5rem-var(--mobile-nav-h,56px))] flex gap-2 border-t bg-surface-white px-4 py-3 dark:border-gray-800 sm:hidden">
-      <Button class="flex-1" size="md" variant="subtle" @click="router.push({ name: 'SupportDesk' })">{{ t('Cancel') }}</Button>
+      <Button class="flex-1" size="md" variant="subtle" @click="goBack(router, { name: 'SupportDesk' })">{{ t('Cancel') }}</Button>
       <Button class="flex-[2]" size="md" variant="solid" :loading="saving" @click="submit">{{ t('Submit ticket') }}</Button>
     </div>
   </AppLayout>
@@ -75,6 +75,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { goBack } from '@/utils/goBack'
 import { Button, FormControl, ErrorMessage, FeatherIcon, toast } from 'frappe-ui'
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'

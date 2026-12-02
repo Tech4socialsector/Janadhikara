@@ -2,7 +2,7 @@
   <AppLayout>
     <PageHeader>
       <template #title>
-        <Button variant="ghost" @click="router.push({ name: 'EmailAccountList' })">
+        <Button variant="ghost" class="max-sm:hidden" @click="goBack(router, { name: 'EmailAccountList' })">
           <template #prefix>
             <FeatherIcon name="arrow-left" class="h-4 w-4" />
           </template>
@@ -101,7 +101,7 @@
       <ErrorMessage class="mt-4" :message="saveError" />
 
       <div class="mt-6 flex justify-between gap-2">
-        <Button icon-left="arrow-left" variant="outline" @click="router.push({ name: 'EmailAccountList' })">
+        <Button variant="outline" @click="goBack(router, { name: 'EmailAccountList' })">
           Back
         </Button>
         <Button icon-left="save" variant="solid" :loading="saving" type="submit">
@@ -115,6 +115,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { goBack } from '@/utils/goBack'
 import { useNewDoc, FormControl, Button, ErrorMessage, FeatherIcon, toast } from 'frappe-ui'
 import { safeUseDoc } from '@/data/safeUseDoc'
 import AppLayout from '@/layouts/AppLayout.vue'

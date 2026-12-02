@@ -5,7 +5,7 @@ Profile, Individual Profile and their child tables) live in Guwahati; they are u
 cities still share the household and individual forms. A city with doctypes of its own gets a module named after it
 (janadhikara/hyderabad/doctype/...), listed in CITY_MODULES and used only on that city's site."""
 
-SHARED_MODULES = ("Masters", "App Config", "Engine", "Guwahati")
+SHARED_MODULES = ("Masters", "App Config", "Engine", "Guwahati", "Entitlements")
 CITY_MODULES = ("Hyderabad", "Patna")
 APP_MODULES = SHARED_MODULES + CITY_MODULES
 

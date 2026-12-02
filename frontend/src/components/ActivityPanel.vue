@@ -105,8 +105,10 @@ const toggle = (key) => (open.has(key) ? open.delete(key) : open.add(key))
 const timeline = createResource({
   url: 'frappe.desk.form.activity.get_activity_timeline',
   params: { doctype: props.doctype, name: props.name },
-  auto: true,
 })
+// fetched by hand, not with auto: true - an auto fetch that fails (a deleted record, no connection) rejects with no one
+// to catch it; the failure still shows here through timeline.error
+timeline.fetch().catch(() => {})
 
 const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
 function ago(value) {

@@ -77,14 +77,16 @@
                 v-if="field.fieldtype === 'Select'"
                 type="select"
                 class="[&_[data-slot=trigger]]:w-full"
-                :options="[{ label: field.label, value: '' }, ...selectOptions(field)]"
+                :placeholder="t(field.label)"
+                :options="[{ label: t(field.label), value: '' }, ...selectOptions(field)]"
                 v-model="quickFilters[field.fieldname]"
               />
               <FormControl
                 v-else-if="field.fieldtype === 'Check'"
                 type="select"
                 class="[&_[data-slot=trigger]]:w-full"
-                :options="[{ label: field.label, value: '' }, { label: t('Yes'), value: '1' }, { label: t('No'), value: '0' }]"
+                :placeholder="t(field.label)"
+                :options="[{ label: t(field.label), value: '' }, { label: t('Yes'), value: '1' }, { label: t('No'), value: '0' }]"
                 v-model="quickFilters[field.fieldname]"
               />
               <!-- A Link: pick the record from a list (the first entry shows them all again) -->
@@ -123,7 +125,7 @@
                 </Button>
               </template>
               <template #body-main>
-                <div class="w-[26rem] max-w-[90vw] p-3">
+                <div class="w-[32rem] max-w-[90vw] p-3">
                   <FilterEditor :fields="allFields" v-model="advancedFilters" />
                 </div>
               </template>
@@ -503,6 +505,7 @@ why it's needed. */
 </style>
 
 <script setup>
+import { queuedFetch } from '@/utils/queuedFetch'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { breakpointsTailwind, useBreakpoints, watchDebounced } from '@vueuse/core'
@@ -716,7 +719,7 @@ watch(
   (meta) => {
     if (!meta || sortDefaultInitialized) return
     sortDefaultInitialized = true
-    totalCountResource.fetch()
+    fetchCount().catch(() => {})
     sortValue.value = {
       field: meta.sort_field || 'modified',
       direction: (meta.sort_order || 'desc').toLowerCase(),
@@ -756,6 +759,8 @@ const moreResource = useCall({
   immediate: false,
 })
 
+// one request at a time: settings that change while it runs are fetched right after it (see queuedFetch)
+const fetchPage = queuedFetch(pageResource)
 let lastLoadKey = ''
 // `force` (Refresh, after a delete) fetches even when nothing about the request changed
 function loadPage(force = false) {
@@ -765,7 +770,7 @@ function loadPage(force = false) {
   lastLoadKey = key
   moreRows.value = []
   noMoreRows.value = false
-  pageResource.fetch()
+  fetchPage()?.catch?.(() => {})
 }
 watch(
   () => [JSON.stringify(fetchFields.value), JSON.stringify(listFilters.value), sortValue.value.field, sortValue.value.direction, pageSize.value, props.doctype, !!metaResource.data],
@@ -937,7 +942,7 @@ async function doBulkDelete(close) {
   gridKey.value++
   close()
   loadPage(true)
-  totalCountResource.fetch()
+  fetchCount().catch(() => {})
 }
 
 function formatValue(value, field) {
@@ -1012,7 +1017,7 @@ function cardAccentStyle(row) {
 // could silently mix pre- and post-refresh data together.
 function refreshList() {
   loadPage(true)
-  totalCountResource.fetch()
+  fetchCount().catch(() => {})
 }
 
 // Lightweight count-only query, same pattern as ConnectionsPanel.vue's
@@ -1025,7 +1030,9 @@ const totalCountResource = useCall({
   params: () => ({ doctype: props.doctype, filters: JSON.stringify(listFilters.value) }),
   immediate: false,
 })
-watch(listFilters, () => totalCountResource.fetch(), { immediate: false })
+// queued like the rows: loading the doctype and restoring its filters both ask for the count at once
+const fetchCount = queuedFetch(totalCountResource)
+watch(listFilters, () => fetchCount().catch(() => {}), { immediate: false })
 
 // Export: every record matching the filters and search (not only this page), with every field.
 // Offered only to users who hold Frappe's Export permission for this doctype.

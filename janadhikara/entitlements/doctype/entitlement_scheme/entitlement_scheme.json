@@ -1,0 +1,220 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entitlements",
+ "name": "Entitlement Scheme",
+ "owner": "Administrator",
+ "field_order": [
+  "enabled",
+  "scheme_name",
+  "welfare_board",
+  "column_break_a",
+  "applies_to",
+  "level",
+  "category",
+  "section_availability",
+  "city_code",
+  "record_date",
+  "column_break_b",
+  "valid_from",
+  "valid_to",
+  "section_about",
+  "benefit",
+  "how_to_apply",
+  "column_break_c",
+  "scheme_link",
+  "description",
+  "section_rules",
+  "rules",
+  "section_documents",
+  "documents"
+ ],
+ "fields": [
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "scheme_name",
+   "fieldtype": "Data",
+   "label": "Scheme",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "welfare_board",
+   "fieldtype": "Link",
+   "label": "Welfare Board / Department",
+   "options": "Welfare Board",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "applies_to",
+   "fieldtype": "Select",
+   "label": "Applies to",
+   "options": "Individual\nHousehold",
+   "default": "Individual",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Whether each person or each household is checked against the rules."
+  },
+  {
+   "fieldname": "level",
+   "fieldtype": "Select",
+   "label": "Level",
+   "options": "\nCentral\nState\nCity"
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Data",
+   "label": "Category",
+   "description": "e.g. Pension, Health, Housing, Education."
+  },
+  {
+   "fieldname": "section_availability",
+   "fieldtype": "Section Break",
+   "label": "Where and when"
+  },
+  {
+   "fieldname": "city_code",
+   "fieldtype": "Data",
+   "label": "City",
+   "description": "Leave empty for every city. Rules name fields of a city's own forms, so a city-specific scheme should name its city (e.g. hyderabad)."
+  },
+  {
+   "fieldname": "record_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "default": "Today"
+  },
+  {
+   "fieldname": "column_break_b",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "valid_from",
+   "fieldtype": "Date",
+   "label": "Open from"
+  },
+  {
+   "fieldname": "valid_to",
+   "fieldtype": "Date",
+   "label": "Open until"
+  },
+  {
+   "fieldname": "section_about",
+   "fieldtype": "Section Break",
+   "label": "About the scheme"
+  },
+  {
+   "fieldname": "benefit",
+   "fieldtype": "Small Text",
+   "label": "What the person gets"
+  },
+  {
+   "fieldname": "how_to_apply",
+   "fieldtype": "Small Text",
+   "label": "How to apply"
+  },
+  {
+   "fieldname": "column_break_c",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "scheme_link",
+   "fieldtype": "Data",
+   "label": "Official link",
+   "options": "URL"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "section_rules",
+   "fieldtype": "Section Break",
+   "label": "Who is eligible"
+  },
+  {
+   "fieldname": "rules",
+   "fieldtype": "Table",
+   "label": "Eligibility rules",
+   "options": "Scheme Rule",
+   "description": "Group the rules with the same group number (AND). Add another group for an alternative way to qualify (OR)."
+  },
+  {
+   "fieldname": "section_documents",
+   "fieldtype": "Section Break",
+   "label": "Documents needed"
+  },
+  {
+   "fieldname": "documents",
+   "fieldtype": "Table",
+   "label": "Documents",
+   "options": "Scheme Document"
+  }
+ ],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "SCH-.#####",
+ "naming_rule": "Expression (old style)",
+ "search_fields": "scheme_name,category",
+ "title_field": "scheme_name",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Program Coordinator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Program Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Organization Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "ORW",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "show_title_field_in_link": 1
+}
