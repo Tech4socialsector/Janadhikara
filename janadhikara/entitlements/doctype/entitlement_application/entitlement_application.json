@@ -1,0 +1,263 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "modified": "2026-12-01 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entitlements",
+ "name": "Entitlement Application",
+ "owner": "Administrator",
+ "field_order": [
+  "scheme",
+  "target_title",
+  "target",
+  "target_doctype",
+  "match",
+  "eligibility_snapshot",
+  "eligibility_checked_on",
+  "column_break_a",
+  "status",
+  "assigned_to",
+  "next_follow_up",
+  "record_date",
+  "section_documents",
+  "documents",
+  "section_details",
+  "reference_no",
+  "applied_on",
+  "column_break_b",
+  "decision_on",
+  "benefit_received_on",
+  "rejection_reason",
+  "section_notes",
+  "notes",
+  "section_progress",
+  "progress_log"
+ ],
+ "fields": [
+  {
+   "fieldname": "scheme",
+   "fieldtype": "Link",
+   "label": "Scheme",
+   "options": "Entitlement Scheme",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Set when the application is started from the Schemes panel of a profile."
+  },
+  {
+   "fieldname": "target_title",
+   "fieldtype": "Data",
+   "label": "Name",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "target",
+   "fieldtype": "Dynamic Link",
+   "label": "Person or household",
+   "options": "target_doctype",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Link",
+   "label": "Record type",
+   "options": "DocType",
+   "reqd": 1,
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "match",
+   "fieldtype": "Link",
+   "label": "Match",
+   "options": "Entitlement Match",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "eligibility_snapshot",
+   "fieldtype": "JSON",
+   "label": "Rule results when the application started",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "eligibility_checked_on",
+   "fieldtype": "Datetime",
+   "label": "Checked on",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "column_break_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Identified\nDocuments ready\nApplied\nApproved\nRejected\nBenefit received",
+   "default": "Identified",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Move one step at a time: Identified, Documents ready, Applied, then Approved or Rejected, then Benefit received."
+  },
+  {
+   "fieldname": "assigned_to",
+   "fieldtype": "Link",
+   "label": "Worker",
+   "options": "User"
+  },
+  {
+   "fieldname": "next_follow_up",
+   "fieldtype": "Date",
+   "label": "Next follow-up",
+   "description": "A task for this date is added to the worker's Worklist."
+  },
+  {
+   "fieldname": "record_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "default": "Today"
+  },
+  {
+   "fieldname": "section_documents",
+   "fieldtype": "Section Break",
+   "label": "Documents"
+  },
+  {
+   "fieldname": "documents",
+   "fieldtype": "Table",
+   "label": "Documents",
+   "options": "Application Document",
+   "description": "Set each document to Collected once you have it, and add a photo or PDF of the copy. Every required document must be collected before Documents ready."
+  },
+  {
+   "fieldname": "section_details",
+   "fieldtype": "Section Break",
+   "label": "Application and decision",
+   "depends_on": "eval:['Applied','Approved','Rejected','Benefit received'].includes(doc.status)"
+  },
+  {
+   "fieldname": "reference_no",
+   "fieldtype": "Data",
+   "label": "Reference no.",
+   "mandatory_depends_on": "eval:doc.status=='Applied'",
+   "description": "From the receipt or the portal."
+  },
+  {
+   "fieldname": "applied_on",
+   "fieldtype": "Date",
+   "label": "Applied on"
+  },
+  {
+   "fieldname": "column_break_b",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "decision_on",
+   "fieldtype": "Date",
+   "label": "Decision on",
+   "depends_on": "eval:['Approved','Rejected','Benefit received'].includes(doc.status)"
+  },
+  {
+   "fieldname": "benefit_received_on",
+   "fieldtype": "Date",
+   "label": "Benefit received on",
+   "depends_on": "eval:doc.status=='Benefit received'"
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason for rejection",
+   "depends_on": "eval:doc.status=='Rejected'",
+   "mandatory_depends_on": "eval:doc.status=='Rejected'"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "section_progress",
+   "fieldtype": "Section Break",
+   "label": "Timeline",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "progress_log",
+   "fieldtype": "Table",
+   "label": "Timeline",
+   "options": "Application Progress",
+   "description": "Written by the app on every change: who, when, and how long the previous step took.",
+   "read_only": 1,
+   "cannot_add_rows": 1,
+   "cannot_delete_rows": 1
+  }
+ ],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "ENT-APP-.#####",
+ "title_field": "target_title",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Program Coordinator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "ORW",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Program Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Organization Admin",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "naming_rule": "Expression (old style)"
+}

@@ -124,6 +124,7 @@ controls painted through the dialog instead of being covered by it. */
 </style>
 
 <script setup>
+import { queuedFetch } from '@/utils/queuedFetch'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Combobox, Dialog, Button, ErrorMessage, FeatherIcon, FormControl, Tooltip, call, useCall, toast } from 'frappe-ui'
@@ -204,6 +205,8 @@ const recordsResource = useCall({
         },
   immediate: false,
 })
+// one request at a time: a change while one runs is fetched right after it, instead of cancelling it (see queuedFetch)
+const fetchRecords = queuedFetch(recordsResource)
 
 // Re-fetch whenever the doctype or the cascading filters change (e.g.
 // District's State filter) - a stale options list from before the filter
@@ -232,8 +235,8 @@ watch(
   () => {
     if (!props.field.options || filtersPending.value) return
     // slow network and this list is not on the phone: ask the server after all
-    if (!online.value) return loadFromDevice().then((found) => !found && hasNetwork.value && metaResource.data && recordsResource.fetch()?.catch?.(() => {}))
-    if (metaResource.data) recordsResource.fetch()?.catch?.(loadFromDevice)
+    if (!online.value) return loadFromDevice().then((found) => !found && hasNetwork.value && metaResource.data && fetchRecords()?.catch?.(() => {}))
+    if (metaResource.data) fetchRecords()?.catch?.(loadFromDevice)
   },
   { immediate: true },
 )
@@ -379,7 +382,7 @@ async function submitNewRecord() {
     const created = await call('frappe.client.insert', { doc })
     toast.success(`${props.field.options} created`)
     showCreateDialog.value = false
-    recordsResource.fetch()
+    fetchRecords()
     // String(...) for the same reason as options above - an autoincrement
     // doctype's created.name comes back as a JSON number.
     emit('update:modelValue', String(created.name))

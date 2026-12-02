@@ -281,7 +281,7 @@ import { session, logoutResource } from '@/data/session'
 import { clearSiteData } from '@/data/clearSiteData'
 import { brandingResource, appLogo } from '@/data/branding'
 import { activeModule } from '@/data/activeModule'
-import { notificationsResource, unreadCount, toggleNotifications } from '@/data/notifications'
+import { loadNotifications, unreadCount, toggleNotifications } from '@/data/notifications'
 import { pendingCount } from '@/data/offlineQueue'
 import SyncCloudIcon from '@/components/SyncCloudIcon.vue'
 import { pageEntries } from '@/data/modules'
@@ -318,7 +318,8 @@ function logoGoesHome(event) {
 }
 const sidebarRef = ref(null)
 
-notificationsResource.fetch()
+// Once per session (the sidebar is drawn again on every module page); new notifications arrive through realtime.js.
+loadNotifications()
 
 // Installed as an app (standalone window)? Then "Help" (external docs) and "Go to
 // Desk" (a different site area) would drag the window out of the app, and the

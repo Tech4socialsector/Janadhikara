@@ -9,6 +9,7 @@
   "doctype_name",
   "page",
   "label",
+  "description",
   "icon",
   "route",
   "child",
@@ -48,6 +49,12 @@
    "fieldname": "label",
    "fieldtype": "Data",
    "label": "Label"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "description": "A short line shown under the name on Home. Leave empty for the standard wording."
   },
   {
    "fieldname": "icon",

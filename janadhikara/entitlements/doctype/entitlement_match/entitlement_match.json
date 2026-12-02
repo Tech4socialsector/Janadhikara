@@ -1,0 +1,157 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "modified": "2026-12-01 21:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Entitlements",
+ "name": "Entitlement Match",
+ "owner": "Administrator",
+ "field_order": [
+  "scheme",
+  "applies_to",
+  "target_doctype",
+  "target",
+  "target_title",
+  "column_break_a",
+  "eligibility",
+  "stage",
+  "evaluated_on",
+  "record_date",
+  "section_why",
+  "details",
+  "missing"
+ ],
+ "fields": [
+  {
+   "fieldname": "scheme",
+   "fieldtype": "Link",
+   "label": "Scheme",
+   "options": "Entitlement Scheme",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "applies_to",
+   "fieldtype": "Select",
+   "label": "Applies to",
+   "options": "Individual\nHousehold",
+   "read_only": 1
+  },
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Link",
+   "label": "Record type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "target",
+   "fieldtype": "Dynamic Link",
+   "label": "Record",
+   "options": "target_doctype",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "target_title",
+   "fieldtype": "Data",
+   "label": "Name",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "eligibility",
+   "fieldtype": "Select",
+   "label": "Eligibility",
+   "options": "Eligible\nNeeds info\nNot eligible",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "stage",
+   "fieldtype": "Select",
+   "label": "Progress",
+   "options": "\nIdentified\nDocuments ready\nApplied\nApproved\nRejected\nBenefit received",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "evaluated_on",
+   "fieldtype": "Datetime",
+   "label": "Checked on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "record_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "default": "Today",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_why",
+   "fieldtype": "Section Break",
+   "label": "Why"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "JSON",
+   "label": "Rule results",
+   "read_only": 1
+  },
+  {
+   "fieldname": "missing",
+   "fieldtype": "Small Text",
+   "label": "Still to ask",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "ENT-MTH-.#####",
+ "title_field": "target_title",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Program Coordinator",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Program Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Organization Admin",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "read_only": 0,
+ "naming_rule": "Expression (old style)"
+}

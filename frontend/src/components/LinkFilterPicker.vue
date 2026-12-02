@@ -1,6 +1,8 @@
 <template>
   <!-- A Link value for a list filter: a pop-up list of the records to search and click, not an ID to type. -->
+  <!-- the placeholder stays on one line ("Select Scheme"), cut short with ... when the box is narrow -->
   <Autocomplete
+    class="[&_button_span]:truncate [&_button_span]:whitespace-nowrap"
     :options="options"
     :loading="entry.loading"
     :max-options="500"

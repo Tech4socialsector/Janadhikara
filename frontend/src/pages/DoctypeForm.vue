@@ -3,7 +3,7 @@
     <PageHeader>
       <template #title>
         <div class="flex items-center gap-2">
-          <Button variant="ghost" @click="goBack">
+          <Button variant="ghost" class="max-sm:hidden" @click="goBack">
             <template #prefix>
               <FeatherIcon name="arrow-left" class="h-4 w-4" />
             </template>
@@ -168,6 +168,8 @@
     </div>
 
     <form v-else @submit.prevent="save">
+      <SchemesPanel v-if="!isNew && !offlineId" :doctype="doctype" :name="name" />
+      <ApplicationGuide v-if="doctype === 'Entitlement Application' && !isNew" :values="values" :saved-status="existingDoc?.doc?.status || values.status" />
       <ConnectionsPanel
         v-if="!isNew && !offlineId && metaResource.data?.links?.length"
         :doctype="doctype"
@@ -377,6 +379,9 @@ import FormTabSections from '@/components/FormTabSections.vue'
 import { t, tn } from '@/utils/translate'
 import { draftKey, saveDraft, loadDraft, deleteDraft, saveServerDraft, loadServerDraft, deleteServerDraft } from '@/data/formDrafts'
 import ConnectionsPanel from '@/components/ConnectionsPanel.vue'
+import SchemesPanel from '@/components/SchemesPanel.vue'
+import { goBack as goBackTo } from '@/utils/goBack'
+import ApplicationGuide from '@/components/entitlements/ApplicationGuide.vue'
 import ActivityPanel from '@/components/ActivityPanel.vue'
 import { useMeta, useFormFields, useFormTabs, useTableFields } from '@/data/useMeta'
 import { useFieldFunctions } from '@/composables/useFieldFunctions'
@@ -442,16 +447,15 @@ function openLinkedRecord() {
   router.push({ name: 'DoctypeForm', params: { doctypeRoute: linkedRecord.value.route, name: values.reference_name } })
 }
 
+// Back (and after Delete): the page this one was opened from, or its list when it was opened directly.
 function goBack() {
-  if (offlineId) {
-    router.push({ name: 'SyncData' })
-  } else if (route.params.doctypeRoute === 'todo') {
-    router.push({ name: 'Worklist' })
-  } else if (isGenericRoute) {
-    router.push({ name: 'DoctypeList', params: { doctypeRoute: route.params.doctypeRoute } })
-  } else {
-    router.push({ name: route.name.replace('New', 'List').replace('Form', 'List') })
-  }
+  goBackTo(router, listRoute())
+}
+function listRoute() {
+  if (offlineId) return { name: 'SyncData' }
+  if (route.params.doctypeRoute === 'todo') return { name: 'Worklist' }
+  if (isGenericRoute) return { name: 'DoctypeList', params: { doctypeRoute: route.params.doctypeRoute } }
+  return { name: route.name.replace('New', 'List').replace('Form', 'List') }
 }
 
 const metaResource = useMeta(doctype)
@@ -1297,7 +1301,8 @@ async function saveLocalEdit() {
     toast.success('Updated - it is still waiting on this device. Upload it from Sync Data.')
     markClean()
     clearDraft()
-    router.push({ name: 'SyncData' })
+    // replace, not push: Back from Sync Data must not reopen the copy that was just saved
+    router.replace({ name: 'SyncData' })
   } catch {
     toast.error('Could not update the saved copy.')
   }
@@ -1349,15 +1354,15 @@ async function saveOffline({ uploadIfReachable = false, slow = false } = {}) {
       toast.success(t('Saved'))
       // open the record from the server now, not from the phone's copy
       const module = findModuleByDoctype(doctype)
-      router.push(module ? { name: 'DoctypeForm', params: { doctypeRoute: module.route, name } } : { name: 'SyncData' })
+      router.replace(module ? { name: 'DoctypeForm', params: { doctypeRoute: module.route, name } } : { name: 'SyncData' })
       return
     }
     toast.warning('Saved on this device, but the upload did not go through. See Sync Data.')
-    router.push({ name: 'SyncData' })
+    router.replace({ name: 'SyncData' })
     return
   }
   toast.success(slow ? t('Slow network - saved on this device. Upload it from Sync Data.') : 'No connection - saved on this device. Upload it from Sync Data.')
-  router.push({ name: 'SyncData' })
+  router.replace({ name: 'SyncData' })
 }
 
 // Profiles with a Status: Save keeps the record as work in progress (Partially Completed), Submit marks it

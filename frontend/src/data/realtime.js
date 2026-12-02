@@ -3,7 +3,7 @@
 // a mention...). The bell reloads at once, a toast appears, and - when the user
 // has allowed it and the app is in the background - a system notification.
 import { call, initSocket, toast } from 'frappe-ui'
-import { notificationLogs, notificationsResource } from '@/data/notifications'
+import { loadNotifications, notificationLogs, notificationsResource } from '@/data/notifications'
 
 let started = false
 let seen = null
@@ -43,7 +43,7 @@ export async function startRealtime() {
     window.site_name = config.site // frappe-ui builds the socket namespace from this
     const socket = initSocket({ port: config.port })
     // What is already unread at start-up isn't "new".
-    await notificationsResource.fetch()
+    await loadNotifications()
     seen = new Set(notificationLogs.value.map((n) => n.name))
     socket.on('notification', onNotification)
     syncPushSubscription()

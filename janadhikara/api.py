@@ -610,7 +610,7 @@ def get_app_modules():
     if frappe.session.user == 'Guest':
         frappe.throw(_('Not permitted'), frappe.PermissionError)
     from janadhikara.city_pack import city_doctype, display_name
-    from janadhikara.menu import PAGES
+    from janadhikara.menu import ITEM_DESCRIPTIONS, PAGES
 
     user_roles = set(frappe.get_roles())
     unused = hidden_doctypes()  # what this site's city does not use
@@ -639,6 +639,7 @@ def get_app_modules():
                     'type': 'Link',
                     'doctype_name': doctype,
                     'label': row.label or shown,
+                    'description': row.description or ITEM_DESCRIPTIONS.get(row.doctype_name) or ITEM_DESCRIPTIONS.get(shown) or '',
                     'icon': row.icon or group.icon or 'file-text',
                     'route': row.route or frappe.scrub(shown).replace('_', '-'),
                     'child': bool(row.child),
@@ -647,7 +648,7 @@ def get_app_modules():
                 page = PAGES.get(row.page)
                 if not page:
                     continue
-                items.append({'type': 'Page', 'label': row.label or row.page, 'icon': row.icon or page[1], 'route': page[0]})
+                items.append({'type': 'Page', 'label': row.label or row.page, 'description': row.description or ITEM_DESCRIPTIONS.get(row.page) or '', 'icon': row.icon or page[1], 'route': page[0]})
             elif kind == 'Section Break':
                 items.append({
                     'type': 'Section Break',

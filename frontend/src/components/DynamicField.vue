@@ -403,11 +403,20 @@
     />
   </div>
 
+  <!-- Built only once the doctype it points at is known (keyed on it, so a new doctype gets a fresh picker):
+  LinkField reads that doctype once, when it is made, and would otherwise ask for the meta of "undefined". -->
+  <FormControl
+    v-else-if="controlType === 'dynamic-link' && !dynamicLinkDoctype"
+    type="text"
+    disabled
+    :model-value="modelValue"
+  />
   <LinkField
     v-else-if="controlType === 'dynamic-link'"
+    :key="dynamicLinkDoctype"
     :field="dynamicLinkField"
     :filters="linkFilters"
-    :disabled="isReadOnly || !dynamicLinkDoctype"
+    :disabled="isReadOnly"
     :class="readOnlyClass"
     :model-value="modelValue"
     @update:model-value="$emit('update:modelValue', $event)"
@@ -553,6 +562,8 @@ const DOCTYPE_FIELD_SOURCES = {
   // Question Bank: the field a question / section's display condition looks at.
   show_if_field: 'show_if_doctype',
   section_show_if_field: 'section_show_if_doctype',
+  // Scheme Rule: the question a rule looks at
+  rule_field: 'rule_doctype',
 }
 const pickerDoctype = computed(() => {
   const source = DOCTYPE_FIELD_SOURCES[props.field.fieldname]
