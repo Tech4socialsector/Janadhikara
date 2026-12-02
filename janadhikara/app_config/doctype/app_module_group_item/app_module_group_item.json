@@ -41,7 +41,7 @@
    "in_list_view": 1,
    "label": "Page",
    "mandatory_depends_on": "eval:doc.item_type=='Page'",
-   "options": "\nDashboard\nWorklist\nSupport\nHelp\nSync Data"
+   "options": "\nDashboard\nWorklist\nCockpit\nSupport\nHelp\nSync Data"
   },
   {
    "description": "Shown instead of the DocType or page name. For a Section Break, its heading.",

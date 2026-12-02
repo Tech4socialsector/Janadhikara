@@ -1,0 +1,301 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "CARD-.#######",
+ "creation": "2026-12-02 19:22:29.482907",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "card_type",
+  "title",
+  "status",
+  "owner_user",
+  "due_date",
+  "reason",
+  "cb1",
+  "household",
+  "household_label",
+  "person",
+  "person_name",
+  "paper",
+  "scheme",
+  "sb_place",
+  "street",
+  "intervention_unit",
+  "partner_organization",
+  "cb2",
+  "reviewer_user",
+  "sb_done",
+  "outcome",
+  "outcome_note",
+  "done_on",
+  "done_by",
+  "cb3",
+  "review_status",
+  "review_note",
+  "reviewed_on",
+  "cycle_key",
+  "demo_batch"
+ ],
+ "fields": [
+  {
+   "fieldname": "card_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Card type",
+   "options": "Cockpit Card Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title"
+  },
+  {
+   "default": "Open",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Open\nIn Progress\nDone\nSent back\nDropped",
+   "search_index": 1
+  },
+  {
+   "fieldname": "owner_user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Card with",
+   "options": "User",
+   "search_index": 1
+  },
+  {
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Due by"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Data",
+   "label": "Why this card"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "household",
+   "fieldtype": "Link",
+   "label": "Household",
+   "options": "Household Profile",
+   "search_index": 1
+  },
+  {
+   "fieldname": "household_label",
+   "fieldtype": "Data",
+   "label": "Household name"
+  },
+  {
+   "fieldname": "person",
+   "fieldtype": "Link",
+   "label": "Person",
+   "options": "Individual Profile"
+  },
+  {
+   "fieldname": "person_name",
+   "fieldtype": "Data",
+   "label": "Person name"
+  },
+  {
+   "fieldname": "paper",
+   "fieldtype": "Link",
+   "label": "Paper",
+   "options": "Entitlement Paper"
+  },
+  {
+   "fieldname": "scheme",
+   "fieldtype": "Link",
+   "label": "Scheme",
+   "options": "Entitlement Scheme"
+  },
+  {
+   "fieldname": "sb_place",
+   "fieldtype": "Section Break",
+   "label": "Place"
+  },
+  {
+   "fieldname": "street",
+   "fieldtype": "Link",
+   "label": "Street",
+   "options": "Street",
+   "search_index": 1
+  },
+  {
+   "fieldname": "intervention_unit",
+   "fieldtype": "Link",
+   "label": "Intervention Unit",
+   "options": "Intervention Unit"
+  },
+  {
+   "fieldname": "partner_organization",
+   "fieldtype": "Link",
+   "label": "Partner Organization",
+   "options": "Partner Details"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reviewer_user",
+   "fieldtype": "Link",
+   "label": "Reviewed by (AC)",
+   "options": "User",
+   "search_index": 1
+  },
+  {
+   "fieldname": "sb_done",
+   "fieldtype": "Section Break",
+   "label": "Closure"
+  },
+  {
+   "fieldname": "outcome",
+   "fieldtype": "Data",
+   "label": "Outcome"
+  },
+  {
+   "fieldname": "outcome_note",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  },
+  {
+   "fieldname": "done_on",
+   "fieldtype": "Datetime",
+   "label": "Done on"
+  },
+  {
+   "fieldname": "done_by",
+   "fieldtype": "Link",
+   "label": "Done by",
+   "options": "User"
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "review_status",
+   "fieldtype": "Select",
+   "label": "AC review",
+   "options": "\nPending\nAccepted\nSent back"
+  },
+  {
+   "fieldname": "review_note",
+   "fieldtype": "Small Text",
+   "label": "AC note"
+  },
+  {
+   "fieldname": "reviewed_on",
+   "fieldtype": "Datetime",
+   "label": "Reviewed on"
+  },
+  {
+   "fieldname": "cycle_key",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Cycle key",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "demo_batch",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Demo batch",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-02 19:22:29.482907",
+ "modified_by": "Administrator",
+ "module": "Welfare Rights",
+ "name": "Cockpit Card",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "ORW",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title"
+}

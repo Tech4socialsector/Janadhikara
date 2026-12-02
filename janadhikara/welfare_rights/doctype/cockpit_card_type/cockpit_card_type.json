@@ -1,0 +1,156 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "field:type_name",
+ "creation": "2026-12-02 19:22:29.384600",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "type_name",
+  "family",
+  "owner_role",
+  "allowed_days",
+  "active",
+  "cb1",
+  "how_it_appears",
+  "how_it_closes",
+  "demo_batch"
+ ],
+ "fields": [
+  {
+   "fieldname": "type_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Card type",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "family",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Family",
+   "options": "Line listing\nPaper\nScheme\nReview"
+  },
+  {
+   "fieldname": "owner_role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Goes to",
+   "options": "Community Organiser\nArea Coordinator"
+  },
+  {
+   "fieldname": "allowed_days",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Allowed days"
+  },
+  {
+   "default": "1",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "label": "Active"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "how_it_appears",
+   "fieldtype": "Small Text",
+   "label": "How this card appears (plain words)"
+  },
+  {
+   "fieldname": "how_it_closes",
+   "fieldtype": "Small Text",
+   "label": "How this card closes (plain words)"
+  },
+  {
+   "fieldname": "demo_batch",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Demo batch",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-02 19:22:29.384600",
+ "modified_by": "Administrator",
+ "module": "Welfare Rights",
+ "name": "Cockpit Card Type",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "ORW",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "type_name",
+ "track_changes": 1
+}

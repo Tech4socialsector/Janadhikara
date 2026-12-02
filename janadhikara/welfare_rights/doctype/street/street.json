@@ -1,0 +1,167 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "field:street_name",
+ "creation": "2026-12-02 19:22:29.018924",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "street_name",
+  "intervention_unit",
+  "cluster",
+  "partner_organization",
+  "cb1",
+  "community_organiser",
+  "area_coordinator",
+  "street_order",
+  "line_listing_status",
+  "demo_batch"
+ ],
+ "fields": [
+  {
+   "fieldname": "street_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name of the Street",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "intervention_unit",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Intervention Unit",
+   "options": "Intervention Unit"
+  },
+  {
+   "fieldname": "cluster",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Cluster",
+   "options": "Cluster"
+  },
+  {
+   "fieldname": "partner_organization",
+   "fieldtype": "Link",
+   "label": "Partner Organization",
+   "options": "Partner Details"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "community_organiser",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Community Organiser allotted",
+   "options": "User"
+  },
+  {
+   "fieldname": "area_coordinator",
+   "fieldtype": "Link",
+   "label": "Area Coordinator allotted",
+   "options": "User"
+  },
+  {
+   "fieldname": "street_order",
+   "fieldtype": "Int",
+   "label": "Street order"
+  },
+  {
+   "fieldname": "line_listing_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Line listing status",
+   "options": "Yet to start\nIn Progress\nCompleted by CO\nValidated by AC"
+  },
+  {
+   "fieldname": "demo_batch",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Demo batch",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-02 19:22:29.018924",
+ "modified_by": "Administrator",
+ "module": "Welfare Rights",
+ "name": "Street",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "ORW",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "street_name",
+ "track_changes": 1
+}

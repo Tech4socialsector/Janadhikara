@@ -17,6 +17,7 @@ ADMIN = "Administration"
 PAGES = {
 	"Dashboard": ("dashboard", "layout-dashboard"),
 	"Worklist": ("worklist", "check-square"),
+	"Cockpit": ("cockpit", "layout-grid"),
 	"Support": ("support", "life-buoy"),
 	"Help": ("help", "help-circle"),
 	"Sync Data": ("sync-data", "cloud-upload"),
@@ -65,6 +66,9 @@ GROUPS = [
 		[_page("Dashboard"), _page("Worklist"), _page("Sync Data", SYNC_ROLES)]),
 	(DATA, "Collect, manage and track programme data.", "clipboard-list", "Blue", 0,
 		[_doctype("Settlement"), _doctype("Household Profile"), _doctype("Individual Profile")]),
+	("Welfare Rights", "Schemes, papers and the cards they raise for the field team.", "layout-grid", "Green", 0,
+		[_page("Cockpit"), _doctype("Intervention Unit", icon="map"), _doctype("Street", icon="route"), _doctype("Entitlement Scheme", icon="badge-check"),
+		 _doctype("Entitlement Paper", icon="file-text"), _doctype("Cockpit Card Type", icon="list-checks")]),
 	("Help & Support", "Get help, raise issues and track requests.", "life-buoy", "Purple", 0, [_page("Help"), _page("Support")]),
 ]
 # where a module of the old App Module Setting went

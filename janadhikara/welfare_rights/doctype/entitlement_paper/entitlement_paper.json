@@ -1,0 +1,193 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "field:paper_name",
+ "creation": "2026-12-02 19:22:29.114791",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "paper_name",
+  "held_at",
+  "profile_field",
+  "applies_in_words",
+  "cb1",
+  "min_age",
+  "max_age",
+  "gender",
+  "usual_days",
+  "sort_order",
+  "sb_card",
+  "raise_card",
+  "card_note",
+  "prerequisites",
+  "demo_batch"
+ ],
+ "fields": [
+  {
+   "fieldname": "paper_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Paper",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "Person",
+   "fieldname": "held_at",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Held by",
+   "options": "Person\nHousehold"
+  },
+  {
+   "fieldname": "profile_field",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Line list question (field) that tells the status"
+  },
+  {
+   "fieldname": "applies_in_words",
+   "fieldtype": "Data",
+   "label": "Who needs it, in plain words"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "min_age",
+   "fieldtype": "Int",
+   "label": "From age"
+  },
+  {
+   "fieldname": "max_age",
+   "fieldtype": "Int",
+   "label": "Up to age"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "label": "Only for",
+   "options": "\nMale\nFemale"
+  },
+  {
+   "fieldname": "usual_days",
+   "fieldtype": "Int",
+   "label": "Usual days to receive once applied"
+  },
+  {
+   "fieldname": "sort_order",
+   "fieldtype": "Int",
+   "label": "Sort order"
+  },
+  {
+   "fieldname": "sb_card",
+   "fieldtype": "Section Break",
+   "label": "Cockpit card"
+  },
+  {
+   "default": "0",
+   "fieldname": "raise_card",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Open a CO card when this paper is missing or needs correction"
+  },
+  {
+   "fieldname": "card_note",
+   "fieldtype": "Small Text",
+   "label": "Note at the top of the card"
+  },
+  {
+   "fieldname": "prerequisites",
+   "fieldtype": "Small Text",
+   "label": "Papers needed first"
+  },
+  {
+   "fieldname": "demo_batch",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Demo batch",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-02 19:22:29.114791",
+ "modified_by": "Administrator",
+ "module": "Welfare Rights",
+ "name": "Entitlement Paper",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Coordinator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Program Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "ORW",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "paper_name",
+ "track_changes": 1
+}
