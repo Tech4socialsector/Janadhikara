@@ -111,6 +111,7 @@ let drawControl = null
 let interacting = false // a draw/edit/delete tool is active - clicks belong to it
 let lastValue = null // last serialized value we emitted or loaded
 let locateEl = null
+let sizeObserver = null
 let hadShapes = false // drawn (non-pin) shapes present at the last commit
 
 // Reverse-geocodes via OpenStreetMap's Nominatim (same OSM data source as
@@ -448,9 +449,16 @@ onMounted(async () => {
     fitToShapes()
   })
   setTimeout(() => map?.invalidateSize(), 300)
+  // The section holding the map can be hidden until an earlier answer is given (Leaflet then measures a zero-size box
+  // and only draws a corner of it): re-measure whenever the box changes size.
+  if (window.ResizeObserver) {
+    sizeObserver = new ResizeObserver(() => map?.invalidateSize())
+    sizeObserver.observe(mapEl.value)
+  }
 })
 
 onBeforeUnmount(() => {
+  sizeObserver?.disconnect()
   // Forgotten first, so the delayed re-measures above (and a Back pressed mid-zoom) find no map to touch.
   const old = map
   map = null
