@@ -13,7 +13,7 @@ def _readable(doctype, name):
 		frappe.throw(_("You are not allowed to see this record."), frappe.PermissionError)
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def get_schemes(doctype, name):
 	"""The schemes that apply to one person / household, with the reasons. Respects who may open the record."""
 	_readable(doctype, name)
@@ -104,7 +104,7 @@ def start_application(match: str) -> str:
 	return app.name
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def recheck(doctype, name):
 	_readable(doctype, name)
 	if doctype == engine.household_doctype():

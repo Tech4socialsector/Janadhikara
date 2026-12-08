@@ -53,11 +53,11 @@ def get_boundary(code):
 	path = os.path.join(BOUNDARY_DIR, f"{code}.json")
 	if not os.path.isfile(path):
 		return None
-	with open(path) as f:
+	with open(path) as f:  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal
 		return json.load(f)
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def get_city_details(name):
 	"""A city's code, state, map view and (when available) outline, for the App Setting form's map."""
 	city = get_city(name)

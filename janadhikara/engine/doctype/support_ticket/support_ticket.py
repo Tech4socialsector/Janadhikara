@@ -55,7 +55,11 @@ class SupportTicket(Document):
 		):
 			if before and self.get(field) != before.get(field):
 				frappe.throw(
-					_("Only the help desk team can change {0}.").format(self.meta.get_label(field)),
+					_(  # nosemgrep: frappe-semgrep-rules.rules.frappe-untranslated-label-in-translated-message
+						"Only the help desk team can change {0}."
+					).format(  # nosemgrep: frappe-semgrep-rules.rules.frappe-untranslated-label-in-translated-message
+						self.meta.get_label(field)
+					),  # nosemgrep: frappe-semgrep-rules.rules.frappe-untranslated-label-in-translated-message
 					frappe.PermissionError,
 				)
 

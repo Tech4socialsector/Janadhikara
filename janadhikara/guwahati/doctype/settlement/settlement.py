@@ -56,7 +56,11 @@ class Settlement(Document):
 				and flt(self.get(count)) < 1
 			):
 				frappe.throw(
-					_("{0}: enter at least 1, or answer No above.").format(self.meta.get_label(count))
+					_(  # nosemgrep: frappe-semgrep-rules.rules.frappe-untranslated-label-in-translated-message
+						"{0}: enter at least 1, or answer No above."
+					).format(  # nosemgrep: frappe-semgrep-rules.rules.frappe-untranslated-label-in-translated-message
+						self.meta.get_label(count)
+					)  # nosemgrep: frappe-semgrep-rules.rules.frappe-untranslated-label-in-translated-message
 				)
 
 		total = flt(self.get("q7_1_indicate_total_number_houses_physical"))

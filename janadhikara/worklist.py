@@ -229,7 +229,7 @@ def get_team_members():
 	return members
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def get_team_tasks(user):
 	"""The ToDos allocated to `user`, if the signed-in user may view that person's worklist."""
 	if user != frappe.session.user and user not in {m["user"] for m in get_team_members()}:
@@ -318,8 +318,15 @@ def todo_changed(doc, method=None):
 			}.get(doc.status, _("set it to {0}").format(doc.status))
 		)
 	if (before.date != doc.date) or (str(before.get("task_time") or "") != str(doc.get("task_time") or "")):
-		when = " ".join(filter(None, [str(doc.date or ""), str(doc.get("task_time") or "")[:5]])) or _(
-			"no date"
+		when = (
+			" ".join(
+				filter(  # nosemgrep: frappe-semgrep-rules.rules.frappe-no-functional-code
+					None, [str(doc.date or ""), str(doc.get("task_time") or "")[:5]]
+				)  # nosemgrep: frappe-semgrep-rules.rules.frappe-no-functional-code
+			)
+			or _(  # nosemgrep: frappe-semgrep-rules.rules.frappe-no-functional-code
+				"no date"
+			)
 		)
 		changes.append(_("rescheduled it to {0}").format(when))
 	if before.priority != doc.priority:

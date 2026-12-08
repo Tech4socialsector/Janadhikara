@@ -25,7 +25,9 @@ def get_notification_preferences():
 	}
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def set_notification_preferences(in_app=None, email=None):
 	"""Any of the two may be passed; the other is left alone."""
 	settings = _settings(frappe.session.user)

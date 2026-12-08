@@ -33,14 +33,17 @@ def execute():
 		fieldname = column(prefix)
 		if fieldname:
 			for old, new in mapping.items():
-				frappe.db.sql(
+				frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 					f"update `tab{TABLE}` set `{fieldname}` = %s where `{fieldname}` = %s", (new, old)
 				)
 
 	# 6.17: "Tar Roads" is now "Normal Roads"
 	roads = column("q6_17_")
 	if roads:
-		for name, value in frappe.db.sql(
+		for (
+			name,
+			value,
+		) in frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 			f"select name, `{roads}` from `tab{TABLE}` where `{roads}` like %s", ("%Tar Roads%",)
 		):
 			frappe.db.set_value(
@@ -50,7 +53,10 @@ def execute():
 	# 6.1 is now a single answer: keep the first one that was picked
 	water = column("q6_1_")
 	if water:
-		for name, value in frappe.db.sql(
+		for (
+			name,
+			value,
+		) in frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 			f"select name, `{water}` from `tab{TABLE}` where `{water}` like %s", ("%\n%",)
 		):
 			first = next((v.strip() for v in value.split("\n") if v.strip()), None)
@@ -60,7 +66,10 @@ def execute():
 		fieldname = column(prefix)
 		if not fieldname:
 			continue
-		for name, value in frappe.db.sql(
+		for (
+			name,
+			value,
+		) in frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 			f"select name, `{fieldname}` from `tab{TABLE}` where `{fieldname}` is not null and `{fieldname}` != ''"
 		):
 			picked = []

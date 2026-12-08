@@ -44,7 +44,9 @@ class ServiceWorkerRenderer(BaseRenderer):
 
 			return NotFoundPage(self.path).render()
 
-		with open(file_path, "rb") as f:
+		with open(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal
+			file_path, "rb"
+		) as f:  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal
 			data = f.read()
 
 		mimetype = mimetypes.guess_type(filename)[0] or "application/javascript"

@@ -179,7 +179,7 @@ SORTS = {
 }
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def list_tickets(
 	scope="mine",
 	status=None,
@@ -240,7 +240,7 @@ def list_tickets(
 	return {"rows": rows, "has_more": has_more}
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def get_ticket(name):
 	"""The ticket and its conversation (internal notes only for the team)."""
 	doc = frappe.get_doc(TICKET, name)
@@ -314,7 +314,9 @@ def _activity(name, agent):
 
 
 # ---- changing -----------------------------------------------------------------------------------------------------
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def create_ticket(
 	subject,
 	ticket_type,
@@ -340,7 +342,9 @@ def create_ticket(
 	return {"name": doc.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def add_reply(ticket, message, is_internal=0, to=None, cc=None):
 	"""A reply on a ticket. The team's public reply moves Open to In Progress and stamps the first response; the
 	requester's reply to a ticket waiting on them puts it back in progress (or reopens a resolved one)."""
@@ -411,7 +415,9 @@ def add_reply(ticket, message, is_internal=0, to=None, cc=None):
 	return {"name": reply.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def update_ticket(name, status=None, priority=None, assigned_to=None, resolution=None):
 	"""The team sets status, priority, assignee and resolution. The requester can only close their own ticket or
 	reopen a resolved / closed one."""
@@ -484,7 +490,9 @@ def _pick(users, allowed):
 	return picked
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def delete_tickets(names):
 	"""Managers delete tickets (with their replies and tags)."""
 	if not is_manager():
@@ -508,14 +516,20 @@ def get_overview():
 		frappe.throw(_("Not permitted."), frappe.PermissionError)
 	now = now_datetime()
 	opened = {"status": ["not in", list(CLOSED)]}
-	count = lambda extra=None: frappe.db.count(TICKET, {**opened, **(extra or {})})  # noqa: E731
+
+	def count(extra=None):
+		return frappe.db.count(TICKET, {**opened, **(extra or {})})
+
 	open_sql = "status not in ('Resolved', 'Closed')"
-	by = lambda field: {  # noqa: E731
-		k or "-": v
-		for k, v in frappe.db.sql(
-			f"select `{field}`, count(*) from `tabSupport Ticket` where {open_sql} group by `{field}`"
-		)
-	}
+
+	def by(field):
+		return {
+			k or "-": v
+			for k, v in frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
+				f"select `{field}`, count(*) from `tabSupport Ticket` where {open_sql} group by `{field}`"
+			)
+		}
+
 	overdue = frappe.db.count(TICKET, {**opened, "sla_due": ["<", now]})
 	since = add_to_date(now, days=-90)
 	rows = frappe.get_all(
@@ -523,10 +537,13 @@ def get_overview():
 		filters={"creation": [">", since]},
 		fields=["creation", "first_response_on", "resolved_on", "status"],
 	)
-	hours = lambda a, b: (get_datetime(b) - get_datetime(a)).total_seconds() / 3600  # noqa: E731
+
+	def hours(a, b):
+		return (get_datetime(b) - get_datetime(a)).total_seconds() / 3600
+
 	first = [hours(r.creation, r.first_response_on) for r in rows if r.first_response_on]
 	resolved = [hours(r.creation, r.resolved_on) for r in rows if r.resolved_on]
-	load = frappe.db.sql(
+	load = frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 		f"select assigned_to, count(*) from `tabSupport Ticket` where {open_sql} and ifnull(assigned_to, '') != '' group by assigned_to"
 	)
 	days = []

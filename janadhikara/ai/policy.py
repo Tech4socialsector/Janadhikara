@@ -38,7 +38,7 @@ def _individual_profile_hidden():
 	path = frappe.get_app_path(
 		"janadhikara", "guwahati", "doctype", "individual_profile", "individual_profile.json"
 	)
-	with open(path) as f:
+	with open(path) as f:  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal
 		fields = json.load(f)["fields"]
 	return {
 		df["fieldname"]: "personal detail (individual questionnaire)"

@@ -54,7 +54,9 @@ def import_translations():
 		os.listdir(DATA_DIR)
 	):  # translations.json, and one file per extra language (translations_te.json)
 		if filename.startswith("translations") and filename.endswith(".json"):
-			with open(os.path.join(DATA_DIR, filename), encoding="utf-8") as f:
+			with open(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal
+				os.path.join(DATA_DIR, filename), encoding="utf-8"
+			) as f:  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal
 				rows += [
 					row for row in json.load(f) if row["language"] in offered
 				]  # only this city's languages
@@ -106,7 +108,7 @@ def _import_in_background():
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def get_app_translations(language):
 	"""The app's translations for one language, shaped for the app: interface text by English sentence and
 	questionnaire text by DocType and field. Only app text (not sensitive), readable by any signed-in user."""

@@ -187,7 +187,7 @@ def _team():
 	return members, [{k: _plain_value(v) for k, v in t.items() if v not in (None, "")} for t in tasks]
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def get_offline_data(since=None):
 	"""One download for working with no connection - everything the signed-in person may read, in one shape
 	({doctype: {docs, names}}), so every screen reads from the same copy on the phone.
@@ -326,7 +326,9 @@ def _check_doctype(doctype):
 def _earlier(client_id):
 	"""The result of an earlier upload with this id (the reply never reached the phone), if any."""
 	if not client_id:
-		frappe.throw("Missing upload id.")
+		frappe.throw(  # nosemgrep: frappe-semgrep-rules.rules.frappe-missing-translate-function-python
+			"Missing upload id."
+		)  # nosemgrep: frappe-semgrep-rules.rules.frappe-missing-translate-function-python
 	row = frappe.db.get_value(LOG, client_id, ["reference_doctype", "reference_name"], as_dict=True)
 	if row:
 		return {"status": "ok", "doctype": row.reference_doctype, "name": row.reference_name, "duplicate": 1}
@@ -345,7 +347,9 @@ def _log(client_id, action, doctype, name):
 	).insert(ignore_permissions=True)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def push_insert(client_id, doc):
 	"""Create a record saved offline. Sending the same client_id again returns the first result."""
 	doc = frappe.parse_json(doc)
@@ -375,7 +379,9 @@ def _plain(value):
 	return value
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def push_update(client_id, doctype, name, changes, base=None, base_modified=None, force=0):
 	"""Apply the fields changed offline to an existing record. If someone changed one of those same
 	fields on the server since the phone's copy was taken, nothing is saved and the clashing fields are

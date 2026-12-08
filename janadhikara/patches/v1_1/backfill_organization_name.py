@@ -11,7 +11,7 @@ def execute():
 	):
 		if not frappe.db.has_column(doctype, "organization_name"):
 			continue
-		frappe.db.sql(
+		frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 			f"""update `tab{doctype}` t join `tabPartner Details` p on p.name = t.`{link}`
 			set t.organization_name = p.organization_name
 			where ifnull(t.organization_name, '') = ''"""

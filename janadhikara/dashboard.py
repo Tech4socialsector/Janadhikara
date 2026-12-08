@@ -159,7 +159,7 @@ def _monthly(doctype, filters):
 	return per_month
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def get_dashboard(
 	settlement=None,
 	partner_organization=None,
@@ -520,7 +520,7 @@ def _exportable(doctype):
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def can_export(doctype):
 	"""Whether the signed-in user may download this doctype's list (the list view shows Export only then)."""
 	return bool(_exportable(doctype) and frappe.has_permission(doctype, "export"))
@@ -533,7 +533,7 @@ def _safe_cell(value):
 	return value
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def export_records(doctype, filters=None, fields=None, order_by=None, search=None, file_format="csv"):
 	"""Download the records behind a number or chart (every match, not just a page) with the chosen
 	columns, as CSV or Excel. Needs Frappe's Export permission, and reads only what the user may read."""

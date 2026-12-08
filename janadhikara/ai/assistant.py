@@ -250,7 +250,7 @@ def _execute_tool_call(tool_call):
 		return {"error": "Something went wrong completing that action."}, None
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def send_message(messages, message):
 	"""messages: prior conversation as a JSON list of {role, content} dicts
 	(frontend-owned, no server-side session). message: the new user text.

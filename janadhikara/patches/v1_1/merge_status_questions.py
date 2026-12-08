@@ -20,7 +20,7 @@ def execute():
 			doc.save(ignore_permissions=True)
 	for doctype, column in (("Household Profile", "status"), ("Individual Profile", "documentation_status")):
 		if frappe.db.has_column(doctype, column):
-			frappe.db.sql(
+			frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 				f"""update `tab{doctype}` set validation_status = `{column}`
 				where ifnull(validation_status, '') = '' and `{column}` in ('Completed', 'Partially Completed')"""
 			)

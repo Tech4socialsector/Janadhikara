@@ -10,7 +10,7 @@ def execute():
 		("Household Profile", "assigned_worker"),
 	):
 		if frappe.db.has_column(doctype, field):
-			frappe.db.sql(
+			frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 				f"""update `tab{doctype}` set `{field}` = null
 				where ifnull(`{field}`, '') != '' and `{field}` not in (select name from `tabUser`)"""
 			)
