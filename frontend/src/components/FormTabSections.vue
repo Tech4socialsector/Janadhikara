@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6 [&_input:not([type=checkbox]):not([type=radio])]:h-8 [&_[data-slot=trigger]]:h-8 [&_[data-slot=trigger]]:w-full [&_select]:h-8">
-    <div v-for="(section, sIdx) in laidOut" :key="sIdx" v-show="isSectionVisible(section)">
+    <div v-for="(section, sIdx) in laidOut" :key="sIdx" v-show="isSectionVisible(section)" :data-section-id="section.id" class="scroll-mt-24">
       <h3 v-if="section.label" class="text-base font-medium text-gray-700 dark:text-gray-300" :class="section.description ? 'mb-1' : 'mb-3'">
         {{ section.label }}
       </h3>
@@ -33,6 +33,8 @@
           />
         </div>
       </div>
+      <!-- the end of a questionnaire section: save and carry on with the next one -->
+      <SectionSaveButton v-if="sectionNav?.[section.id]" :nav="sectionNav[section.id]" :loading="saving" @go="$emit('section-next', sectionNav[section.id])" />
     </div>
   </div>
 </template>
@@ -40,6 +42,7 @@
 <script setup>
 import { FormControl } from 'frappe-ui'
 import DynamicField from '@/components/DynamicField.vue'
+import SectionSaveButton from '@/components/SectionSaveButton.vue'
 import { computed } from 'vue'
 import { evaluateDependsOn } from '@/utils/dependsOn'
 
@@ -61,8 +64,11 @@ const props = defineProps({
   // rather than recomputed here, since "which tab/section that actually
   // is" is the caller's own layout decision, not this component's.
   showNameField: { type: Boolean, default: false },
+  // Section id -> { target } for the sections that end with "Save and go to the next section" (see DoctypeForm.vue)
+  sectionNav: { type: Object, default: null },
+  saving: { type: Boolean, default: false },
 })
-defineEmits(['update:newDocName', 'address-resolved', 'pincode-resolved', 'location-resolved', 'geo-changed'])
+defineEmits(['update:newDocName', 'address-resolved', 'pincode-resolved', 'location-resolved', 'geo-changed', 'section-next'])
 
 // Every section is laid out from the questions that are showing (a conditional "Please specify" box that is hidden
 // leaves no gap): they are put in question-number order (an unnumbered one stays with the numbered question before

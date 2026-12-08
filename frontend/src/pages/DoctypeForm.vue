@@ -37,6 +37,8 @@
             {{ t('Not Saved') }}
           </span>
           <span v-if="isDirty && draftStatus" class="text-xs text-gray-400" role="status">{{ draftStatus }}</span>
+          <span v-if="autoSaveOn && !isDirty && autoSavedAt" class="text-xs text-ink-green-3">{{ t('Saved automatically') }} {{ autoSavedTime }}</span>
+          <span v-if="autoSaveOn && autoSaveNote" class="max-w-xs truncate text-xs text-amber-700 dark:text-amber-400" :title="autoSaveNote">{{ autoSaveNote }}</span>
         </div>
       </template>
       <template #actions>
@@ -152,6 +154,27 @@
       </span>
     </div>
 
+    <!-- Submit with questions still unanswered: list them, each one opens at the question -->
+    <Dialog v-model="submitReview.show" :options="{ title: t('Some questions are not answered'), size: 'lg' }">
+      <template #body-content>
+        <p class="mb-3 text-sm text-ink-gray-7">{{ t('These questions are still empty. Tap one to answer it, or submit the profile as it is.') }}</p>
+        <div class="max-h-[50vh] space-y-3 overflow-y-auto rounded-md border border-outline-gray-2 p-3">
+          <div v-for="group in submitReview.groups" :key="group.label">
+            <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">{{ group.label }}</p>
+            <ul class="space-y-1">
+              <li v-for="q in group.items" :key="q.fieldname">
+                <button type="button" class="text-left text-sm text-ink-red-4 underline underline-offset-2 hover:text-ink-red-3" @click="reviewGoTo(q.fieldname)">{{ q.label }}</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap justify-end gap-2">
+          <Button size="sm" @click="submitAnyway">{{ t('Submit anyway') }}</Button>
+          <Button size="sm" variant="solid" @click="reviewGoTo(submitReview.groups[0]?.items[0]?.fieldname)">{{ t('Answer them') }}</Button>
+        </div>
+      </template>
+    </Dialog>
+
     <div v-if="metaResource.loading && !metaResource.data" class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
       <div v-for="i in 6" :key="i" class="space-y-1.5">
         <Skeleton width="30%" height="0.75rem" />
@@ -197,7 +220,7 @@
           :class="idx === activeTabIdx
             ? 'border-gray-900 text-gray-900 dark:border-gray-100 dark:text-gray-100'
             : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'"
-          @click="activeTabIdx = idx"
+          @click="selectTab(idx)"
         >
           {{ tab.label || t('Details') }}
         </button>
@@ -243,6 +266,9 @@
             v-model:new-doc-name="newDocName"
             :values="values"
             :show-name-field="activeTabIdx === 0 && si === 0 && isPromptNamed"
+            :section-nav="sectionNavs[activeTabIdx]"
+            :saving="saving"
+            @section-next="onSectionNext"
             @address-resolved="onAddressResolved"
             @pincode-resolved="onPincodeResolved"
             @location-resolved="onLocationResolved"
@@ -252,11 +278,12 @@
             <template v-for="field in segment.tables" :key="field.fieldname">
               <template v-if="isTableVisible(field)">
                 <QuestionnairePanel v-if="field.options === 'Question Answer'" :doctype="doctype" :parent-values="values" :tab="field.questionTab" v-model="values[field.fieldname]" />
-                <ChildTable v-else :field="field" :parent-values="values" v-model="values[field.fieldname]" />
+                <ChildTable v-else :field="field" :data-fieldname="field.fieldname" :parent-values="values" v-model="values[field.fieldname]" />
               </template>
             </template>
           </div>
         </template>
+        <SectionSaveButton v-if="finalNavs[activeTabIdx]" :nav="finalNavs[activeTabIdx]" :loading="saving" @go="onSectionNext(finalNavs[activeTabIdx])" />
       </div>
 
       <!-- Mobile accordion (sm:hidden): every tab renders as its own
@@ -293,6 +320,9 @@
                 v-model:new-doc-name="newDocName"
                 :values="values"
                 :show-name-field="idx === 0 && si === 0 && isPromptNamed"
+                :section-nav="sectionNavs[idx]"
+                :saving="saving"
+                @section-next="onSectionNext"
                 @address-resolved="onAddressResolved"
                 @pincode-resolved="onPincodeResolved"
                 @location-resolved="onLocationResolved"
@@ -302,11 +332,12 @@
                 <template v-for="field in segment.tables" :key="field.fieldname">
                   <template v-if="isTableVisible(field)">
                     <QuestionnairePanel v-if="field.options === 'Question Answer'" :doctype="doctype" :parent-values="values" :tab="field.questionTab" v-model="values[field.fieldname]" />
-                    <ChildTable v-else :field="field" :parent-values="values" v-model="values[field.fieldname]" />
+                    <ChildTable v-else :field="field" :data-fieldname="field.fieldname" :parent-values="values" v-model="values[field.fieldname]" />
                   </template>
                 </template>
               </div>
             </template>
+            <SectionSaveButton v-if="finalNavs[idx]" :nav="finalNavs[idx]" :loading="saving" @go="onSectionNext(finalNavs[idx])" />
           </div>
         </div>
       </div>
@@ -315,7 +346,7 @@
         <template v-for="field in bottomTableFields" :key="field.fieldname">
           <template v-if="isTableVisible(field)">
             <QuestionnairePanel v-if="field.options === 'Question Answer'" :doctype="doctype" :parent-values="values" :tab="field.questionTab" v-model="values[field.fieldname]" />
-            <ChildTable v-else :field="field" :parent-values="values" v-model="values[field.fieldname]" />
+            <ChildTable v-else :field="field" :data-fieldname="field.fieldname" :parent-values="values" v-model="values[field.fieldname]" />
           </template>
         </template>
       </div>
@@ -360,8 +391,8 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, watchEffect } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { breakpointsTailwind, onKeyStroke, useBreakpoints } from '@vueuse/core'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { breakpointsTailwind, onKeyStroke, useBreakpoints, watchDebounced } from '@vueuse/core'
 import { useNewDoc, useCall, call, Button, Dialog, ErrorMessage, FeatherIcon, toast } from 'frappe-ui'
 import { safeUseDoc } from '@/data/safeUseDoc'
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -375,6 +406,8 @@ import { getDoc } from '@/data/offlineStore'
 import { session } from '@/data/session'
 import Skeleton from '@/components/Skeleton.vue'
 import ChildTable from '@/components/ChildTable.vue'
+import SectionSaveButton from '@/components/SectionSaveButton.vue'
+import { setFormResume, takeFormResume } from '@/data/formResume'
 import FormTabSections from '@/components/FormTabSections.vue'
 import { t, tn } from '@/utils/translate'
 import { draftKey, saveDraft, loadDraft, deleteDraft, saveServerDraft, loadServerDraft, deleteServerDraft } from '@/data/formDrafts'
@@ -640,6 +673,8 @@ async function confirmDelete() {
 // (new vs. existing) look identical to DynamicField/ChildTable and to the
 // doctype-hooks diffing below.
 const values = reactive({})
+// While an update is on its way: what was sent, and the answers typed after that (see the doc-load watcher below)
+let inFlight = null
 
 // Same depends_on convention as DynamicField.vue's fields and
 // FormTabSections.vue's sections, applied to a Tab Break itself - a tab
@@ -1175,7 +1210,8 @@ watch(
   () => (localItem ? localItem.doc : useLocalCopy ? localCopy.value : isNew ? newDoc?.doc : existingDoc?.doc),
   (doc) => {
     if (!doc) return
-    suppressDirtyTracking.value = true
+    const saveInFlight = inFlight
+    if (!saveInFlight) suppressDirtyTracking.value = true
     // Child-table rows are copied, not shared: if `values[table]` were the
     // very same array as doc[table], adding/editing a row would mutate the
     // loaded doc itself, re-fire this (deep) watcher, and reload every field
@@ -1183,8 +1219,15 @@ watch(
     // form (e.g. a just-ticked "Has Intervention Units", which also hid the
     // tab the user was on and threw them back to the first one).
     Object.keys(doc).forEach((k) => {
-      values[k] = Array.isArray(doc[k]) ? JSON.parse(JSON.stringify(doc[k])) : doc[k]
+      const incoming = Array.isArray(doc[k]) ? JSON.parse(JSON.stringify(doc[k])) : doc[k]
+      // The record just saved came back while more was being typed: what was typed since stays as it is
+      if (saveInFlight && JSON.stringify(values[k]) !== JSON.stringify(saveInFlight.sent[k])) {
+        saveInFlight.skipped[k] = incoming
+        return
+      }
+      values[k] = incoming
     })
+    if (saveInFlight) return // save() finishes the bookkeeping
     initEmptyTableFields()
     initSnapshots()
     if (isNew && !localItem && hooks?.onLoad) {
@@ -1244,7 +1287,11 @@ function missingRequiredFields() {
 const missingFields = ref([])
 
 function goToField(fieldname) {
-  const idx = tabs.value.findIndex((tab) => tab.sections.some((section) => section.columns.some((column) => column.some((f) => f.fieldname === fieldname))))
+  const idx = tabs.value.findIndex(
+    (tab) =>
+      tab.sections.some((section) => section.columns.some((column) => column.some((f) => f.fieldname === fieldname))) ||
+      tab.tables?.some((f) => f.fieldname === fieldname),
+  )
   if (idx >= 0) {
     activeTabIdx.value = idx
     expandedMobileTabs.value = { ...expandedMobileTabs.value, [idx]: true }
@@ -1257,18 +1304,21 @@ function goToField(fieldname) {
   })
 }
 
-function firstValidationError() {
-  missingFields.value = []
+// quiet: the form is saving itself, so no toasts and no list under the form
+function firstValidationError(quiet = false) {
+  if (!quiet) missingFields.value = []
   const unanswered = missingAnswers(doctype, values)
   if (unanswered.length) {
-    unanswered.slice(0, 5).forEach((q) => toast.error(`Question ${q} is required`))
+    if (!quiet) unanswered.slice(0, 5).forEach((q) => toast.error(`Question ${q} is required`))
     return `Required: ${unanswered.join(', ')}`
   }
   const missing = missingRequiredFields()
   if (missing.length) {
     // One toast per empty mandatory field, so each is called out on its own.
-    missing.forEach((f) => toast.error(`${f.label || f.fieldname} is required`))
-    missingFields.value = missing
+    if (!quiet) {
+      missing.forEach((f) => toast.error(`${f.label || f.fieldname} is required`))
+      missingFields.value = missing
+    }
     return `Required: ${missing.map((f) => f.label || f.fieldname).join(', ')}`
   }
   for (const field of fields.value) {
@@ -1370,47 +1420,278 @@ async function saveOffline({ uploadIfReachable = false, slow = false } = {}) {
 const hasStatus = computed(() => metaResource.data?.fields?.some((f) => f.fieldname === 'validation_status' && f.options === 'Validation Status'))
 const canSubmit = computed(() => hasStatus.value && values.validation_status !== 'Validated')
 
+// Questions asked once Submit is pressed with some of them still unanswered (see unansweredQuestions)
+const submitReview = reactive({ show: false, groups: [] })
 async function submit() {
+  if (sectionFlow) {
+    const groups = unansweredQuestions()
+    if (groups.length) {
+      submitReview.groups = groups
+      submitReview.show = true
+      return
+    }
+  }
+  await doSubmit()
+}
+function submitAnyway() {
+  submitReview.show = false
+  doSubmit()
+}
+function reviewGoTo(fieldname) {
+  submitReview.show = false
+  if (fieldname) goToField(fieldname)
+}
+async function doSubmit() {
   const before = values.validation_status
   values.validation_status = 'Completed'
-  await save()
-  if (saveError.value) values.validation_status = before
+  const saved = await save()
+  if (!saved) values.validation_status = before
 }
 
-async function save() {
-  if (isNew && isPromptNamed.value && !newDocName.value.trim()) {
-    saveError.value = 'Name is required.'
+// ---- Saving by itself ---------------------------------------------------------------------------------------------
+// A doctype that opts in (see doctype-hooks/settlement.js) saves what has been entered a few seconds after the last
+// change, without Save being pressed. A new record is created as soon as its mandatory answers are in; before that, and
+// whenever the network is off or slow, the answers are kept on this device (see Drafts above) and put back next time.
+const autoSaveOn = !!hooks?.autoSave
+const autoSaving = ref(false)
+const autoSavedAt = ref(null)
+const autoSaveNote = ref('')
+const autoSavedTime = computed(() => (autoSavedAt.value ? new Date(autoSavedAt.value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''))
+const settleAutoSave = async () => {
+  for (let i = 0; i < 100 && autoSaving.value; i++) await new Promise((resolve) => setTimeout(resolve, 100))
+}
+
+async function autoSave({ leaving = false } = {}) {
+  if (!autoSaveOn || !isDirty.value || saving.value || autoSaving.value || loadError.value) return
+  if (offlineId || localItem || useLocalCopy || !navigator.onLine || slowNetwork.value) {
+    autoSaveNote.value = t('No connection: kept on this device')
+    await writeDraft()
     return
   }
+  autoSaving.value = true
+  try {
+    const saved = await save({ auto: true, leaving })
+    if (!saved) await writeDraft()
+  } finally {
+    autoSaving.value = false
+  }
+}
+const dirtyStamp = computed(() => (autoSaveOn && isDirty.value ? JSON.stringify(values) : null))
+watchDebounced(dirtyStamp, (stamp) => stamp && autoSave(), { debounce: 3000, maxWait: 15000 })
+// Leaving the form (Back, the menu): save what is waiting first
+onBeforeRouteLeave(async () => {
+  if (!autoSaveOn) return
+  await settleAutoSave()
+  if (isDirty.value) await autoSave({ leaving: true })
+})
+
+// ---- Sections: save and go on to the next one ----------------------------------------------------------------------
+const sectionFlow = !!hooks?.sectionSave
+// A questionnaire section is titled "Section 3: ..." or "3. ..."; a sub-part such as "10.5 ..." (no dot right after
+// the number) belongs to the section before it, and so does a second section carrying the same number.
+const sectionNumber = (section) => {
+  const m = /^(?:Section\s+)?(\d+)(?:\.|:)\s/i.exec(section.label || '')
+  return m ? Number(m[1]) : null
+}
+const isNumberedSection = (section) => sectionNumber(section) !== null
+// The numbered questionnaire sections in order, across the tabs (the first section of each number)
+const numberedSections = computed(() => {
+  const seen = new Set()
+  return tabs.value.flatMap((tab, tabIdx) =>
+    (tab.sections || [])
+      .filter((section) => isNumberedSection(section) && !seen.has(sectionNumber(section)) && seen.add(sectionNumber(section)))
+      .map((section) => ({ tabIdx, id: section.id, label: section.label, number: sectionNumber(section) })),
+  )
+})
+const nextNumberedAfter = (section) => {
+  const list = numberedSections.value
+  return list[list.findIndex((item) => item.number === sectionNumber(section)) + 1] || null
+}
+// Per tab: the sections that end a block of the questionnaire in the middle of the tab (a numbered section follows)
+const sectionNavs = computed(() =>
+  tabs.value.map((tab) => {
+    if (!sectionFlow) return null
+    const map = {}
+    const sections = tab.sections || []
+    let current = null
+    sections.forEach((section, i) => {
+      if (isNumberedSection(section)) current = section
+      const next = sections[i + 1]
+      if (current && next && isNumberedSection(next) && sectionNumber(next) !== sectionNumber(current)) map[section.id] = { target: nextNumberedAfter(current) }
+    })
+    return map
+  }),
+)
+// Per tab: the button at its very end, for the last numbered section the tab holds
+const finalNavs = computed(() =>
+  tabs.value.map((tab) => {
+    if (!sectionFlow) return null
+    const last = [...(tab.sections || [])].reverse().find(isNumberedSection)
+    return last ? { target: nextNumberedAfter(last) } : null
+  }),
+)
+
+function goToSection(target) {
+  activeTabIdx.value = target.tabIdx
+  expandedMobileTabs.value = { ...expandedMobileTabs.value, [target.tabIdx]: true }
+  nextTick(() => {
+    const el = [...document.querySelectorAll(`[data-section-id="${target.id}"]`)].find((e) => e.offsetParent !== null)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
+}
+
+// "Other" was chosen and its "Please specify" box is empty: nothing else can be done before it is filled
+function emptySpecifyFields(tab) {
+  return (tab?.sections || [])
+    .filter((section) => evaluateDependsOn(section.dependsOn, values))
+    .flatMap((section) => section.columns.flat())
+    .filter(
+      (f) =>
+        /^please specify/i.test(f.label || '') &&
+        evaluateDependsOn(f.depends_on, values) &&
+        !!f.mandatory_depends_on &&
+        evaluateDependsOn(f.mandatory_depends_on, values) &&
+        !String(values[f.fieldname] ?? '').trim(),
+    )
+}
+function blockedBySpecify() {
+  const field = emptySpecifyFields(tabs.value[activeTabIdx.value])[0]
+  if (!field) return false
+  toast.error(`${t('Write your answer first')}: ${field.label}`)
+  goToField(field.fieldname)
+  return true
+}
+function selectTab(idx) {
+  if (sectionFlow && idx !== activeTabIdx.value && blockedBySpecify()) return
+  activeTabIdx.value = idx
+}
+
+let pendingGoTo = null
+async function onSectionNext(nav) {
+  if (blockedBySpecify()) return
+  pendingGoTo = nav?.target || null
+  await settleAutoSave()
+  const saved = await save()
+  pendingGoTo = null
+  if (saved && nav?.target) goToSection(nav.target)
+}
+
+// After a new record saved and opened again, carry on where the worker was
+const resumeState = takeFormResume()
+if (resumeState) {
+  watch(
+    () => tabs.value.length,
+    (count, _before, onCleanup) => {
+      if (!count) return
+      activeTabIdx.value = Math.min(resumeState.tabIdx || 0, count - 1)
+      const timer = setTimeout(() => {
+        if (resumeState.goTo) goToSection(resumeState.goTo)
+        else if (resumeState.fieldname) goToField(resumeState.fieldname)
+        else window.scrollTo({ top: resumeState.scrollY || 0 })
+      }, 500)
+      onCleanup(() => clearTimeout(timer))
+    },
+    { immediate: true, flush: 'post' },
+  )
+}
+
+// The questions that are still empty (visible, and numbered or mandatory), grouped by questionnaire section
+const NOT_QUESTIONS = new Set(['validation_status', 'validation_comments'])
+const isQuestion = (f) =>
+  !f.hidden &&
+  !f.read_only &&
+  !LAYOUT_FIELDTYPES.has(f.fieldtype) &&
+  f.fieldtype !== 'Check' &&
+  !NOT_QUESTIONS.has(f.fieldname) &&
+  evaluateDependsOn(f.depends_on, values) &&
+  (!!f.reqd || /^\s*\d+(\.\d+)+[a-z]?\.?\s/i.test(f.label || ''))
+const isEmptyAnswer = (value) => (Array.isArray(value) ? value.length === 0 : value === undefined || value === null || String(value).trim() === '')
+function unansweredQuestions() {
+  const groups = []
+  let groupLabel = null
+  const add = (item) => {
+    const label = groupLabel || t('General information')
+    const group = groups.find((g) => g.label === label) || groups[groups.push({ label, items: [] }) - 1]
+    group.items.push(item)
+  }
+  tabs.value.forEach((tab) => {
+    if (!isTabVisible(tab) || tab.questionTab) return
+    const hidden = new Set()
+    for (const section of tab.sections || []) {
+      if (isNumberedSection(section) || !groupLabel) groupLabel = section.label || groupLabel
+      if (!evaluateDependsOn(section.dependsOn, values)) {
+        hidden.add(section.id)
+        continue
+      }
+      for (const f of section.columns.flat()) {
+        if (isQuestion(f) && isEmptyAnswer(values[f.fieldname])) add({ fieldname: f.fieldname, label: f.label || f.fieldname })
+      }
+    }
+    for (const f of tab.tables || []) {
+      if (hidden.has(f.afterSection) || f.options === 'Question Answer' || !isQuestion(f)) continue
+      if (isEmptyAnswer(values[f.fieldname])) add({ fieldname: f.fieldname, label: f.label || f.fieldname })
+    }
+  })
+  return groups
+}
+
+async function save({ auto = false, leaving = false } = {}) {
+  if (!auto) await settleAutoSave()
+  if (isNew && isPromptNamed.value && !newDocName.value.trim()) {
+    if (!auto) saveError.value = 'Name is required.'
+    return false
+  }
   if (hasStatus.value && !values.validation_status) values.validation_status = 'Partially Completed'
-  const validationError = firstValidationError()
+  const validationError = firstValidationError(auto)
   if (validationError) {
+    if (auto) {
+      autoSaveNote.value = validationError.startsWith('Required: ')
+        ? `${t('Not saved yet, waiting for')}: ${validationError.slice(10).split(', ')[0]}`
+        : validationError
+      return false
+    }
     saveError.value = validationError
     // Missing-field toasts were already shown one per field above.
     if (!validationError.startsWith('Required: ')) toast.error(validationError)
-    return
+    return false
   }
   const childErrors = await collectChildErrors()
   if (childErrors.length) {
+    if (auto) {
+      autoSaveNote.value = childErrors[0]
+      return false
+    }
     saveError.value = childErrors.join('\n')
     // One toast each, capped so a badly broken table doesn't bury the page.
     childErrors.slice(0, 5).forEach((message) => toast.error(message))
     if (childErrors.length > 5) toast.error(`...and ${childErrors.length - 5} more - see the list below the form.`)
-    return
+    return false
   }
   // Editing something still waiting on this device: update the saved copy, nothing goes to the server.
-  if (localItem) return saveLocalEdit()
+  if (localItem) {
+    if (auto) return false
+    await saveLocalEdit()
+    return true
+  }
   // No network at all: usually data / Wi-Fi was switched off - remind them first (they can still save offline).
   if (!navigator.onLine) {
-    showOfflineReminder.value = true
-    return
+    if (!auto) showOfflineReminder.value = true
+    return false
   }
   // Opened from the copy on this phone: kept here, and uploaded right away when the server answers.
-  if (useLocalCopy) return saveOffline({ uploadIfReachable: true })
+  if (useLocalCopy) {
+    if (auto) return false
+    await saveOffline({ uploadIfReachable: true })
+    return true
+  }
   // 2G / 3G or a very weak signal: keep it here rather than wait on the server (upload it from Sync Data).
-  if (slowNetwork.value) return saveOffline({ slow: true })
-  await writeDraft() // if the session ended or the server fails, what was typed is still kept
-  saving.value = true
+  if (slowNetwork.value) {
+    if (auto) return false
+    await saveOffline({ slow: true })
+    return true
+  }
+  if (!auto) await writeDraft() // if the session ended or the server fails, what was typed is still kept
+  if (!auto) saving.value = true
   saveError.value = null
   try {
     if (isNew) {
@@ -1420,16 +1701,20 @@ async function save() {
       // children ... add up to more than 100") comes back as the error and is shown as it is.
       const inserted = await call('frappe.client.insert', { doc: { ...JSON.parse(JSON.stringify(newDoc.doc)), doctype } })
       const created = inserted?.message ?? inserted
-      // useCall's submit() resolves even when the server rejects the
-      // request (a 4xx/5xx doesn't make the underlying fetch throw) - it
-      // only ever populates the resource's own `.error`, so a MandatoryError
-      // or any other server-side validation failure would otherwise fall
-      // straight through to the success toast and redirect below with the
-      // record never actually having been created. Checking `.error`
-      // explicitly is the only reliable way to know the save actually
-      // failed.
-      toast.success('Created')
+      if (!auto) toast.success('Created')
+      markClean()
       clearDraft()
+      autoSaveNote.value = ''
+      autoSavedAt.value = Date.now()
+      // leaving the form anyway: no need to open the saved record
+      if (leaving) return true
+      // The saved record opens in its place: remember where the worker was, to carry on from there
+      setFormResume({
+        tabIdx: activeTabIdx.value,
+        goTo: pendingGoTo,
+        scrollY: window.scrollY,
+        fieldname: document.activeElement?.closest?.('[data-fieldname]')?.dataset?.fieldname || null,
+      })
       if (isGenericRoute) {
         router.replace({
           name: 'DoctypeForm',
@@ -1439,19 +1724,43 @@ async function save() {
         router.replace({ name: route.name.replace('New', 'Form'), params: { name: created.name } })
       }
     } else {
-      await existingDoc.setValue.submit(values)
-      // Same reasoning as newDoc.error above - setValue.submit() resolving
-      // doesn't mean the save actually succeeded server-side.
-      if (existingDoc.setValue.error) throw existingDoc.setValue.error
-      toast.success(t('Saved'))
-      markClean()
-      clearDraft()
+      const guard = { sent: JSON.parse(JSON.stringify(values)), skipped: {} }
+      inFlight = guard
+      try {
+        await existingDoc.setValue.submit(values)
+        // Same reasoning as newDoc.error above - setValue.submit() resolving
+        // doesn't mean the save actually succeeded server-side.
+        if (existingDoc.setValue.error) throw existingDoc.setValue.error
+        await nextTick()
+        await nextTick()
+      } finally {
+        inFlight = null
+      }
+      if (!auto) toast.success(t('Saved'))
+      if (Object.keys(guard.skipped).length) {
+        // more was typed while it saved: that part is still waiting to be saved
+        const saved = { ...values }
+        for (const key of Object.keys(guard.skipped)) saved[key] = guard.skipped[key]
+        cleanSnapshot.value = JSON.stringify(saved)
+        suppressDirtyTracking.value = false
+      } else {
+        markClean()
+        clearDraft()
+      }
+      autoSaveNote.value = ''
+      autoSavedAt.value = Date.now()
     }
+    return true
   } catch (e) {
     // The connection dropped mid-save: nothing reached the server, so keep it locally.
     if (isNetworkError(e)) {
+      if (auto) {
+        autoSaveNote.value = t('No connection: kept on this device')
+        return false
+      }
       saving.value = false
-      return saveOffline()
+      await saveOffline()
+      return true
     }
     // When the server rejects a save, frappe-ui can throw its own cache error ("Invalid doc: must
     // have doctype and name") while trying to store the error response; the server's real message
@@ -1460,6 +1769,11 @@ async function save() {
     const shown = e?.messages?.length || !serverError ? e : serverError
     // frappe-ui's own cache error carries no useful text: say what it means instead
     const unhelpful = /^Invalid doc/.test(String(shown?.message || ''))
+    const message = String(unhelpful ? 'The server did not accept this record. Check the answers marked required and try again.' : shown?.messages?.[0] || shown?.message || 'Could not save').replace(/<[^>]+>/g, '')
+    if (auto) {
+      autoSaveNote.value = message
+      return false
+    }
     saveError.value = unhelpful ? new Error('The server did not accept this record. Check the answers marked required and try again.') : shown
     // The session ended while the form was open: the answers are already kept as a draft, so say so.
     if (e?.httpStatus === 401 || e?.httpStatus === 403 || /session|log ?in|logged in|AuthenticationError/i.test(String(e?.exc_type || '') + String(e?.message || ''))) {
@@ -1467,9 +1781,10 @@ async function save() {
     }
     // The inline message sits at the very bottom of the form, easy to miss
     // on a long one - toast it too so a failed save is never silent.
-    toast.error(String(unhelpful ? 'The server did not accept this record. Check the answers marked required and try again.' : shown?.messages?.[0] || shown?.message || 'Could not save').replace(/<[^>]+>/g, ''))
+    toast.error(message)
+    return false
   } finally {
-    saving.value = false
+    if (!auto) saving.value = false
   }
 }
 

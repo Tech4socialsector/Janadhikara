@@ -257,26 +257,58 @@ function clearLocation() {
   commit()
 }
 
+// Why the browser could not give the location, in words the worker can act on.
+function locateMessage(err) {
+  if (err?.code === 1) return 'Location is blocked for this site. Allow location in the browser (the icon next to the address) and in the phone settings, then press the location button again.'
+  if (err?.code === 2) return 'The location could not be found. Switch on the phone GPS (location) and try again, outdoors if you can.'
+  if (err?.code === 3) return 'Finding the location took too long. Switch on the phone GPS (location) and try again.'
+  return err?.message || 'Could not get your location.'
+}
+
+// The location at this moment (the time of the survey). A first try asks for the exact GPS position; if the phone
+// can't give it in time (indoors, or a weak signal) a second try accepts a rougher position instead of failing.
 function captureLocation() {
   if (!navigator.geolocation) {
-    locateError.value = 'Geolocation is not supported by this browser.'
+    locateError.value = 'Location is not supported by this browser.'
+    return
+  }
+  if (window.isSecureContext === false) {
+    locateError.value = 'The current location only works when the app is opened over a secure (https) address.'
     return
   }
   locating.value = true
   locateEl?.classList.add('geo-locating')
   locateError.value = ''
+  const done = () => {
+    locating.value = false
+    locateEl?.classList.remove('geo-locating')
+  }
+  const found = (position) => {
+    done()
+    const { latitude, longitude } = position.coords
+    // A worker standing just outside the city's map limits must still be able to record where they are
+    const bounds = map?.options?.maxBounds
+    if (bounds && !L.latLngBounds(bounds).contains([latitude, longitude])) map.setMaxBounds(null)
+    setPin(latitude, longitude)
+  }
   navigator.geolocation.getCurrentPosition(
-    (position) => {
-      locating.value = false
-      locateEl?.classList.remove('geo-locating')
-      setPin(position.coords.latitude, position.coords.longitude)
-    },
+    found,
     (err) => {
-      locating.value = false
-      locateEl?.classList.remove('geo-locating')
-      locateError.value = err.message || 'Could not get your location.'
+      if (err?.code === 1) {
+        done()
+        locateError.value = locateMessage(err)
+        return
+      }
+      navigator.geolocation.getCurrentPosition(
+        found,
+        (second) => {
+          done()
+          locateError.value = locateMessage(second)
+        },
+        { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 },
+      )
     },
-    { enableHighAccuracy: true, timeout: 10000 },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
   )
 }
 

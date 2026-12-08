@@ -120,7 +120,10 @@
               <dl v-if="cardBodyColumns.length" class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2">
                 <div v-for="col in cardBodyColumns" :key="col.fieldname" class="min-w-0">
                   <dt class="truncate text-xs text-gray-400 dark:text-gray-500">{{ col.label }}</dt>
-                  <dd class="truncate text-base text-gray-800 dark:text-gray-200">{{ formatValue(row[col.fieldname], col) }}</dd>
+                  <dd v-if="col.fieldtype === 'Attach Image' && imageSrc(row[col.fieldname])">
+                    <img :src="imageSrc(row[col.fieldname])" alt="" loading="lazy" class="h-16 w-24 rounded object-cover" />
+                  </dd>
+                  <dd v-else class="truncate text-base text-gray-800 dark:text-gray-200">{{ formatValue(row[col.fieldname], col) }}</dd>
                 </div>
               </dl>
             </div>
@@ -154,6 +157,11 @@
     >
       <template #cell="{ column, row, item }">
         <ListRowItem :column="column" :row="row" :item="formatValue(item, column.docField)">
+          <!-- A photo shows as a small picture, not its file name -->
+          <template v-if="column.docField?.fieldtype === 'Attach Image'" #default>
+            <img v-if="imageSrc(item)" :src="imageSrc(item)" alt="" loading="lazy" class="h-8 w-12 rounded object-cover" />
+            <div v-else class="truncate text-base">-</div>
+          </template>
           <template v-if="column.key === lastColumnKey" #suffix>
             <div class="ml-auto flex items-center gap-1" @click.stop>
               <Tooltip :text="canEditRow(row) ? 'Edit row' : 'View row'">
@@ -531,6 +539,8 @@ function addRow() {
 // row width). Truncating the string itself here is the only reliable fix
 // without forking those components.
 const SUMMARY_VALUE_MAX_LENGTH = 60
+// An uploaded photo (a private file is served to the signed-in user) or a web address; anything else is not shown
+const imageSrc = (value) => (/^(\/files\/|\/private\/files\/|https?:\/\/)/.test(String(value || '')) ? value : null)
 function formatValue(value, field) {
   if (value == null || value === '') return '-'
   if (field.fieldtype === 'Check') return value ? 'Yes' : 'No'

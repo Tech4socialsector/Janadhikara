@@ -80,7 +80,7 @@
  "autoname": "HYD-SET-.####",
  "naming_rule": "Expression (old style)",
  "creation": "2026-11-16 15:00:00.000000",
- "modified": "2026-11-20 11:00:00.000000",
+ "modified": "2026-12-08 10:30:00.000000",
  "links": [
   {
    "group": "Households",
@@ -116,6 +116,7 @@
   "q1_10_is_this_settlement_located_close_to_an",
   "q1_10a_specify",
   "q1_11_share_any_other_details_about_the_sett",
+  "q1_12_is_this_slum",
   "tab_people_housing",
   "section_demographic",
   "q2_1_total_number_of_households_families",
@@ -158,8 +159,6 @@
   "tab_services",
   "section_education_health",
   "q4_1_is_there_a_government_run_creche_for",
-  "q4_2_if_no_who_takes_care_of_the",
-  "q4_2a_specify",
   "q4_3_is_the_anganwadi_centre_available_in_t",
   "q4_4_if_no_how_far_is_the_nearest",
   "q4_5_is_a_primary_school_available_in_the",
@@ -198,6 +197,7 @@
   "q6_5_how_many_households_have_toilets_at_ho",
   "q6_6_are_there_public_toilets_in_the_settle",
   "q6_7_if_yes_are_the_public_toilets_function",
+  "q6_7a_reasons_for_non_functioning",
   "q6_8_if_yes_who_manages_the_public_toilet",
   "q6_9_is_drainage_available",
   "q6_10_if_yes_what_type_of_drainage_system",
@@ -406,7 +406,7 @@
    "fieldname": "q1_5_approximate_area_of_the_settlement_yar",
    "fieldtype": "Data",
    "label": "1.5. Approximate area of the settlement (yards/Acres)",
-   "description": "Tentative, based on an average of multiple responses from the conversation."
+   "description": "Write the size of the settlement based on the average responses we receive from the discussions. Please indicate if the size is in yards/acres"
   },
   {
    "fieldname": "q1_6_age_of_the_settlement_overall_in_years",
@@ -450,13 +450,20 @@
    "fieldname": "q1_10a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q1.10a)",
-   "depends_on": "eval:(doc.q1_10_is_this_settlement_located_close_to_an||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
+   "depends_on": "eval:(doc.q1_10_is_this_settlement_located_close_to_an||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")",
+   "mandatory_depends_on": "eval:(doc.q1_10_is_this_settlement_located_close_to_an||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
   },
   {
    "fieldname": "q1_11_share_any_other_details_about_the_sett",
    "fieldtype": "Small Text",
    "label": "1.11. Share any other details about the settlement",
    "description": "Write your observation, e.g. houses built in the area / square yards, small houses or multistorey buildings, and other observations."
+  },
+  {
+   "fieldname": "q1_12_is_this_slum",
+   "fieldtype": "Select",
+   "label": "1.12. Is this slum?",
+   "options": "\nNew\nExisting slum covered under the Foundation’s grant\nExisting slum but not covered under the Foundation’s grant"
   },
   {
    "fieldname": "tab_people_housing",
@@ -715,54 +722,41 @@
    "options": "\nYes\nNo"
   },
   {
-   "fieldname": "q4_2_if_no_who_takes_care_of_the",
-   "fieldtype": "Select",
-   "label": "4.2. If No, who takes care of the children?",
-   "options": "\nOne of the parents\nGrand parents\nSiblings\nPrivate creche\nOther (specify)",
-   "depends_on": "eval:doc.q4_1_is_there_a_government_run_creche_for==\"No\""
-  },
-  {
-   "fieldname": "q4_2a_specify",
-   "fieldtype": "Data",
-   "label": "Please specify (Q4.2a)",
-   "depends_on": "eval:doc.q4_2_if_no_who_takes_care_of_the==\"Other (specify)\""
-  },
-  {
    "fieldname": "q4_3_is_the_anganwadi_centre_available_in_t",
    "fieldtype": "Select",
-   "label": "4.3. Is the Anganwadi centre available in the settlement?",
+   "label": "4.3. Is the Government Anganwadi centre available in the settlement?",
    "options": "\nYes\nNo"
   },
   {
    "fieldname": "q4_4_if_no_how_far_is_the_nearest",
    "fieldtype": "Float",
-   "label": "4.4. If No, how far is the nearest Anganwadi Centre (in KMs)?",
+   "label": "4.4. If No, how far is the nearest Government Anganwadi Centre (in KMs)?",
    "description": "Enter the distance from the settlement to the nearest facility in kilometres (KMs). Record the numeric value only.",
    "depends_on": "eval:doc.q4_3_is_the_anganwadi_centre_available_in_t==\"No\""
   },
   {
    "fieldname": "q4_5_is_a_primary_school_available_in_the",
    "fieldtype": "Select",
-   "label": "4.5. Is a primary school available in the settlement?",
+   "label": "4.5. Is a Government primary school available in the settlement?",
    "options": "\nYes\nNo"
   },
   {
    "fieldname": "q4_6_if_no_how_far_is_the_nearest",
    "fieldtype": "Float",
-   "label": "4.6. If No, how far is the nearest primary school (in KMs)?",
+   "label": "4.6. If No, how far is the nearest Government primary school (in KMs)?",
    "description": "Enter the distance from the settlement to the nearest facility in kilometres (KMs). Record the numeric value only.",
    "depends_on": "eval:doc.q4_5_is_a_primary_school_available_in_the==\"No\""
   },
   {
    "fieldname": "q4_7_is_a_secondary_school_available_in_the",
    "fieldtype": "Select",
-   "label": "4.7. Is a secondary school available in the settlement?",
+   "label": "4.7. Is a Government secondary school available in the settlement?",
    "options": "\nYes\nNo"
   },
   {
    "fieldname": "q4_8_if_no_how_far_is_the_nearest",
    "fieldtype": "Float",
-   "label": "4.8. If No, how far is the nearest secondary school (in KMs)?",
+   "label": "4.8. If No, how far is the nearest Government secondary school (in KMs)?",
    "description": "Enter the distance from the settlement to the nearest facility in kilometres (KMs). Record the numeric value only.",
    "depends_on": "eval:doc.q4_7_is_a_secondary_school_available_in_the==\"No\""
   },
@@ -907,16 +901,16 @@
   },
   {
    "fieldname": "q6_1_what_is_the_main_source_of_drinking",
-   "fieldtype": "Small Text",
+   "fieldtype": "Select",
    "label": "6.1. What is the main source of drinking water?",
-   "options": "Piped water connection (HH level taps)\nPublic Taps\nWater Tanker\nBorewell\nWater Plants / Treated Can Water\nOther (specify)",
-   "description": "Select all applicable sources."
+   "options": "\nPiped water connection (HH level taps)\nPublic Taps\nWater Tanker\nBorewell\nWater Plants / Treated Can Water\nOther (specify)"
   },
   {
    "fieldname": "q6_1a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q6.1a)",
-   "depends_on": "eval:(doc.q6_1_what_is_the_main_source_of_drinking||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
+   "depends_on": "eval:doc.q6_1_what_is_the_main_source_of_drinking==\"Other (specify)\"",
+   "mandatory_depends_on": "eval:doc.q6_1_what_is_the_main_source_of_drinking==\"Other (specify)\""
   },
   {
    "fieldname": "q6_2_how_frequently_do_you_get_drinking_wat",
@@ -940,7 +934,7 @@
    "fieldname": "q6_5_how_many_households_have_toilets_at_ho",
    "fieldtype": "Select",
    "label": "6.5. How many households have toilets at household level?",
-   "options": "\nEvery house\nPartially\nNo"
+   "options": "\nEvery house with all households\nPartially with 50% to 75% households\nLess than 50% households\nNone of the households"
   },
   {
    "fieldname": "q6_6_are_there_public_toilets_in_the_settle",
@@ -956,31 +950,38 @@
    "depends_on": "eval:doc.q6_6_are_there_public_toilets_in_the_settle==\"Yes\""
   },
   {
+   "fieldname": "q6_7a_reasons_for_non_functioning",
+   "fieldtype": "Small Text",
+   "label": "6.7a. Reasons for non-functioning of public toilets",
+   "depends_on": "eval:doc.q6_6_are_there_public_toilets_in_the_settle==\"Yes\" && doc.q6_7_if_yes_are_the_public_toilets_function==\"No\""
+  },
+  {
    "fieldname": "q6_8_if_yes_who_manages_the_public_toilet",
    "fieldtype": "Data",
-   "label": "6.8. If yes, who manages the public toilet?",
+   "label": "6.8. Who manages the public toilet?",
    "description": "The individual, group or organization responsible for managing and maintaining the facility.",
-   "depends_on": "eval:doc.q6_6_are_there_public_toilets_in_the_settle==\"Yes\""
+   "depends_on": "eval:doc.q6_6_are_there_public_toilets_in_the_settle==\"Yes\" && doc.q6_7_if_yes_are_the_public_toilets_function==\"Yes\""
   },
   {
    "fieldname": "q6_9_is_drainage_available",
    "fieldtype": "Select",
    "label": "6.9. Is drainage available?",
-   "options": "\nYes\nYes Partially\nNo",
+   "options": "\nYes\nNo",
    "description": "Whether a drainage system is available for the disposal of wastewater and stormwater."
   },
   {
    "fieldname": "q6_10_if_yes_what_type_of_drainage_system",
-   "fieldtype": "Select",
+   "fieldtype": "Small Text",
    "label": "6.10. If yes, what type of drainage system?",
-   "options": "\nUnderground\nOpen Nalas\nOther (specify)",
-   "depends_on": "eval:doc.q6_9_is_drainage_available && doc.q6_9_is_drainage_available != \"No\""
+   "options": "Underground\nOpen Nalas\nOther (specify)",
+   "depends_on": "eval:doc.q6_9_is_drainage_available==\"Yes\""
   },
   {
    "fieldname": "q6_10a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q6.10a)",
-   "depends_on": "eval:doc.q6_10_if_yes_what_type_of_drainage_system==\"Other (specify)\""
+   "depends_on": "eval:(doc.q6_10_if_yes_what_type_of_drainage_system||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")",
+   "mandatory_depends_on": "eval:(doc.q6_10_if_yes_what_type_of_drainage_system||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
   },
   {
    "fieldname": "q6_11_is_waste_collected_from_the_settlement",
@@ -1018,7 +1019,8 @@
    "fieldname": "q6_14a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q6.14a)",
-   "depends_on": "eval:(doc.q6_14_if_no_how_do_households_dispose_of||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
+   "depends_on": "eval:(doc.q6_14_if_no_how_do_households_dispose_of||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")",
+   "mandatory_depends_on": "eval:(doc.q6_14_if_no_how_do_households_dispose_of||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
   },
   {
    "fieldname": "q6_15_are_streets_and_lanes_cleaned_regularl",
@@ -1044,7 +1046,8 @@
    "fieldname": "q6_17a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q6.17a)",
-   "depends_on": "eval:(doc.q6_17_what_is_the_condition_of_roads_in||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
+   "depends_on": "eval:(doc.q6_17_what_is_the_condition_of_roads_in||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")",
+   "mandatory_depends_on": "eval:(doc.q6_17_what_is_the_condition_of_roads_in||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
   },
   {
    "fieldname": "q6_18_is_electricity_available_in_the_settle",
@@ -1057,7 +1060,8 @@
    "fieldname": "q6_18a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q6.18a)",
-   "depends_on": "eval:(doc.q6_18_is_electricity_available_in_the_settle||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
+   "depends_on": "eval:(doc.q6_18_is_electricity_available_in_the_settle||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")",
+   "mandatory_depends_on": "eval:(doc.q6_18_is_electricity_available_in_the_settle||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
   },
   {
    "fieldname": "q6_19_are_streetlights_working",
@@ -1103,40 +1107,43 @@
    "fieldname": "q7_1_what_is_the_occupation_of_the_women",
    "fieldtype": "Small Text",
    "label": "7.1. What is the occupation of the women?",
-   "options": "Domestic labour\nWaste pickers\nSanitation worker\nHome makers\nPrivate employee\nDriver (Auto/Cab/Taxi/Truck)\nSelf employee\nOther (specify)",
+   "options": "Domestic Worker\nWaste pickers\nSanitation worker\nHomemaker\nPrivate employee\nDriver (Auto/Cab/Taxi/Truck)\nSelf employee\nOther (specify)",
    "description": "Choose the occupations in order from the highest number of people to the lowest."
   },
   {
    "fieldname": "q7_1a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q7.1a)",
-   "depends_on": "eval:(doc.q7_1_what_is_the_occupation_of_the_women||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
+   "depends_on": "eval:(doc.q7_1_what_is_the_occupation_of_the_women||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")",
+   "mandatory_depends_on": "eval:(doc.q7_1_what_is_the_occupation_of_the_women||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
   },
   {
    "fieldname": "q7_2_what_is_the_occupation_of_the_men",
    "fieldtype": "Small Text",
    "label": "7.2. What is the occupation of the men?",
-   "options": "Domestic labour\nWaste pickers\nSanitation worker\nHome makers\nPrivate employee\nSelf employee\nDriver (Auto/Cab/Taxi/Truck)\nOther (specify)",
+   "options": "Domestic Worker\nWaste pickers\nSanitation worker\nHomemaker\nPrivate employee\nSelf employee\nDriver (Auto/Cab/Taxi/Truck)\nOther (specify)",
    "description": "Choose the occupations in order from the highest number of people to the lowest."
   },
   {
    "fieldname": "q7_2a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q7.2a)",
-   "depends_on": "eval:(doc.q7_2_what_is_the_occupation_of_the_men||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
+   "depends_on": "eval:(doc.q7_2_what_is_the_occupation_of_the_men||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")",
+   "mandatory_depends_on": "eval:(doc.q7_2_what_is_the_occupation_of_the_men||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
   },
   {
    "fieldname": "q7_3_what_is_the_occupation_of_the_youth",
    "fieldtype": "Small Text",
    "label": "7.3. What is the occupation of the youth (women, 18-29 years)?",
-   "options": "Domestic Worker\nConstruction Worker\nIndustrial Worker\nHousekeeping staff\nSanitation Worker\nRetail / Sales Worker\nStreet Vendor\nSmall business\nTailoring\nBeauty / Personal Care Services\nFood Services / Hospitality\nDomestic Food Preparation\nOffice / Administrative Staff\nIT / Computer-related Jobs\nTeaching\nHealthcare Worker\nCustomer Support / BPO\nDelivery / Logistics Worker\nDriver / Transport Services\nSecurity staff\nRag pickers\nPrivate Sector Employee\nGig / Freelance Worker\nStudent\nVocational Training / Skill Development\nUnemployed - Seeking Employment\nNot Working - Not Seeking Employment\nHousewife\nOther (specify)",
+   "options": "Domestic Worker\nConstruction Worker\nIndustrial Worker\nHousekeeping staff\nSanitation Worker\nRetail / Sales Worker\nStreet Vendor\nSmall business\nTailoring\nBeauty / Personal Care Services\nFood Services / Hospitality\nDomestic Food Preparation\nOffice / Administrative Staff\nIT / Computer-related Jobs\nTeaching\nHealthcare Worker\nCustomer Support / BPO\nDelivery / Logistics Worker\nDriver / Transport Services\nSecurity staff\nRag pickers\nPrivate Sector Employee\nGig / Freelance Worker\nStudent\nVocational Training / Skill Development\nUnemployed - Seeking Employment\nNot Working - Not Seeking Employment\nHomemaker\nOther (specify)",
    "description": "Choose the occupations in order from the highest number of people to the lowest. Multiple options can be selected."
   },
   {
    "fieldname": "q7_3a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q7.3a)",
-   "depends_on": "eval:(doc.q7_3_what_is_the_occupation_of_the_youth||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
+   "depends_on": "eval:(doc.q7_3_what_is_the_occupation_of_the_youth||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")",
+   "mandatory_depends_on": "eval:(doc.q7_3_what_is_the_occupation_of_the_youth||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
   },
   {
    "fieldname": "q7_4_what_is_the_occupation_of_the_youth",
@@ -1149,7 +1156,8 @@
    "fieldname": "q7_4a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q7.4a)",
-   "depends_on": "eval:(doc.q7_4_what_is_the_occupation_of_the_youth||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
+   "depends_on": "eval:(doc.q7_4_what_is_the_occupation_of_the_youth||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")",
+   "mandatory_depends_on": "eval:(doc.q7_4_what_is_the_occupation_of_the_youth||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
   },
   {
    "fieldname": "column_break_livelihood",
@@ -1187,13 +1195,15 @@
    "fieldtype": "Small Text",
    "label": "7.9. Primary occupations of migrant workers residing in the settlement",
    "options": "Construction Labour\nDaily Wage Labour\nDomestic Work\nStreet Vending\nFactory / Industrial Work\nDriver / Transport Work\nHotel / Restaurant Work\nWaste Collection / Recycling\nOther (specify)",
-   "description": "Select or specify the primary occupations undertaken by migrant workers."
+   "description": "Select or specify the primary occupations undertaken by migrant workers.",
+   "depends_on": "eval:doc.q2_13_are_there_migrant_households_in_this_s==\"Yes\""
   },
   {
    "fieldname": "q7_9a_specify",
    "fieldtype": "Data",
    "label": "Please specify (Q7.9a)",
-   "depends_on": "eval:(doc.q7_9_primary_occupations_of_migrant_workers||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
+   "depends_on": "eval:(doc.q7_9_primary_occupations_of_migrant_workers||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")",
+   "mandatory_depends_on": "eval:(doc.q7_9_primary_occupations_of_migrant_workers||\"\").split(\"\\n\").map(s=>s.trim()).includes(\"Other (specify)\")"
   },
   {
    "fieldname": "q7_10_any_other_observations_and_remarks_on",
@@ -1210,23 +1220,25 @@
    "fieldname": "q8_1_is_the_settlement_flood_prone",
    "fieldtype": "Select",
    "label": "8.1. Is the settlement flood-prone?",
-   "options": "\nVery High\nHigh\nMedium\nLow"
+   "options": "\nYes\nNo"
   },
   {
    "fieldname": "q8_2_when_was_it_last_flooded",
    "fieldtype": "Data",
-   "label": "8.2. When was it last flooded?"
+   "label": "8.2. When was it last flooded?",
+   "depends_on": "eval:doc.q8_1_is_the_settlement_flood_prone==\"Yes\""
   },
   {
    "fieldname": "q8_3_describe_the_loss_suffered_due_to_floo",
    "fieldtype": "Small Text",
-   "label": "8.3. Describe the loss suffered due to flood"
+   "label": "8.3. Describe the loss suffered due to flood",
+   "depends_on": "eval:doc.q8_1_is_the_settlement_flood_prone==\"Yes\""
   },
   {
    "fieldname": "q8_4_is_the_settlement_prone_to_waterloggin",
    "fieldtype": "Select",
    "label": "8.4. Is the settlement prone to waterlogging?",
-   "options": "\nVery High\nHigh\nMedium\nLow"
+   "options": "\nYes\nNo"
   },
   {
    "fieldname": "q8_5_any_other_observations_and_remarks_on",
@@ -1242,13 +1254,13 @@
   {
    "fieldname": "q9_1_are_there_women_s_self_help_groups",
    "fieldtype": "Select",
-   "label": "9.1. Are there women's self-help groups in the settlement?",
+   "label": "9.1. Are there any functional SHGs in the slum?",
    "options": "\nYes\nNo"
   },
   {
    "fieldname": "q9_2_are_there_youth_groups",
    "fieldtype": "Select",
-   "label": "9.2. Are there youth groups?",
+   "label": "9.2. Are there any functional Youth groups in the slum?",
    "options": "\nYes\nNo"
   },
   {
@@ -1260,15 +1272,15 @@
   {
    "fieldname": "q9_4_are_there_any_other_community_based_or",
    "fieldtype": "Select",
-   "label": "9.4. Are there any other Community-Based Organisations (CBOs)?",
-   "options": "\nWorking\nNot-Working"
+   "label": "9.4. Are there any functional CBOs in the slum?",
+   "options": "\nYes\nNo"
   },
   {
    "fieldname": "q9_5_if_working_name_of_the_cbo",
    "fieldtype": "Data",
-   "label": "9.5. If working, name of the CBO",
+   "label": "9.5. If yes, name of the CBO",
    "description": "Name(s) of the CBOs currently operating in the settlement. Several names may be recorded.",
-   "depends_on": "eval:doc.q9_4_are_there_any_other_community_based_or==\"Working\""
+   "depends_on": "eval:doc.q9_4_are_there_any_other_community_based_or==\"Yes\""
   },
   {
    "fieldname": "column_break_cbo_ngo",
@@ -1279,7 +1291,7 @@
    "fieldtype": "Small Text",
    "label": "9.6. What are the key programs implemented by the CBOs?",
    "description": "The key thematic areas in which CBOs are actively working in the settlement.",
-   "depends_on": "eval:doc.q9_4_are_there_any_other_community_based_or==\"Working\""
+   "depends_on": "eval:doc.q9_4_are_there_any_other_community_based_or==\"Yes\""
   },
   {
    "fieldname": "q9_7_are_there_any_other_ngos_working_in",

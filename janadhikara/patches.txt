@@ -70,3 +70,4 @@ janadhikara.patches.v1_1.patna_drop_unused_forms
 janadhikara.patches.v1_1.add_entitlement_menu
 janadhikara.patches.v1_1.backfill_application_progress
 janadhikara.patches.v1_1.backfill_application_checklist
+janadhikara.patches.v1_1.hyd_settlement_survey_feedback

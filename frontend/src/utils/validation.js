@@ -64,7 +64,28 @@ const FIELDNAME_PATTERNS = [
   { pattern: /(^|_)pincode$/i, validator: validatePincode },
 ]
 
+// A count, a distance, a percentage or an amount can't be below zero (a map coordinate can).
+const SIGNED_FIELDS = new Set(['latitude', 'longitude'])
+const NUMBER_TYPES = new Set(['Int', 'Long Int', 'Float', 'Currency', 'Percent'])
+
+export function validateNonNegative(value) {
+  if (value === null || value === undefined || value === '') return ''
+  if (Number(value) < 0) return 'Cannot be negative.'
+  return ''
+}
+
+export function validatePercentage(value) {
+  if (value === null || value === undefined || value === '') return ''
+  const number = Number(value)
+  if (number < 0) return 'Cannot be negative.'
+  if (number > 100) return 'Cannot be more than 100.'
+  return ''
+}
+
+export const isUnsignedNumber = (field) => NUMBER_TYPES.has(field.fieldtype) && !SIGNED_FIELDS.has(field.fieldname)
+
 export function getValidatorForField(field) {
+  if (isUnsignedNumber(field)) return field.fieldtype === 'Percent' ? validatePercentage : validateNonNegative
   if (field.fieldtype === 'Date' && /(^|_)(date_of_birth|dob)$/i.test(field.fieldname)) {
     return validateNotFutureDate
   }

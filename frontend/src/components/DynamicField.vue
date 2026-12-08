@@ -454,19 +454,23 @@
     <p v-if="field.description" class="mt-1.5 whitespace-pre-line text-p-xs text-ink-gray-5">{{ field.description }}</p>
     <p v-if="touched && validationError" class="mt-1.5 text-xs text-red-500">{{ validationError }}</p>
   </div>
-  <div v-else @beforeinput="guardInput">
+  <div v-else @beforeinput="guardInput" @keydown="blockSignKey">
     <FormControl
       :type="controlType"
-      :class="readOnlyClass"
+      :class="[readOnlyClass, otherMissing ? '[&_input]:border-red-400' : '']"
       :label="field.label"
       :required="!!isRequired"
       :disabled="isReadOnly"
       :description="linkDescription"
+      :min="isUnsigned ? 0 : undefined"
       :model-value="modelValue"
       @update:model-value="$emit('update:modelValue', $event)"
       @blur="touched = true"
     />
-    <p v-if="touched && validationError" class="mt-1.5 text-xs text-red-500">{{ validationError }}</p>
+    <!-- a number is checked as it is typed; other formats once the question has been left -->
+    <p v-if="(touched || isUnsigned) && validationError" class="mt-1.5 text-xs text-red-500">{{ validationError }}</p>
+    <!-- "Other" was chosen: the answer can't be left empty -->
+    <p v-else-if="otherMissing" class="mt-1.5 text-xs text-red-500">{{ t('Please write your answer here: it is needed to go on.') }}</p>
   </div>
 </template>
 </template>
@@ -487,7 +491,7 @@ import LinkField from '@/components/LinkField.vue'
 import DoctypeFieldPicker from '@/components/DoctypeFieldPicker.vue'
 import { fieldFunctionRegistryResource } from '@/data/fieldFunctionRegistry'
 import TableMultiSelectField from '@/components/TableMultiSelectField.vue'
-import { getValidatorForField } from '@/utils/validation'
+import { getValidatorForField, isUnsignedNumber } from '@/utils/validation'
 import { evaluateDependsOn } from '@/utils/dependsOn'
 import { loadDoctypeFields } from '@/data/doctypeMeta'
 
@@ -1053,4 +1057,14 @@ function guardInput(event) {
 const validator = getValidatorForField(props.field)
 const touched = ref(false)
 const validationError = computed(() => (validator ? validator(props.modelValue) : ''))
+
+// A number that can't be negative: no minus sign can be typed, and a pasted one is reported
+const isUnsigned = isUnsignedNumber(props.field)
+function blockSignKey(event) {
+  if (isUnsigned && (event.key === '-' || event.key === '+')) event.preventDefault()
+}
+// The box that opens when "Other" is chosen ("Please specify ...") must be filled in
+const otherMissing = computed(
+  () => isRequired.value && /^please specify/i.test(props.field.label || '') && !String(props.modelValue ?? '').trim(),
+)
 </script>
