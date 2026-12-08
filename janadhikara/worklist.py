@@ -11,7 +11,7 @@ ordinary ToDos (reference = the household) and show up in the Worklist."""
 
 import frappe
 from frappe import _
-from frappe.desk.form.assign_to import _add, close_all_assignments
+from frappe.desk.form.assign_to import add, close_all_assignments
 from frappe.utils import add_days, nowdate
 
 HOUSEHOLD_DOCTYPES = ("Household Profile", "HYD Household Profile", "PTN Household Detail")
@@ -48,7 +48,7 @@ def _assign(doc, description, priority="Medium", due_in_days=3):
 		return
 	if _has_open_task(doc.doctype, doc.name, user):
 		return
-	_add(
+	add(
 		{
 			"doctype": doc.doctype,
 			"name": doc.name,
