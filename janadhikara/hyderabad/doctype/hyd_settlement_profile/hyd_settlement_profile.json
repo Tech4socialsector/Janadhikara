@@ -80,7 +80,7 @@
  "autoname": "HYD-SET-.####",
  "naming_rule": "Expression (old style)",
  "creation": "2026-11-16 15:00:00.000000",
- "modified": "2026-12-08 10:30:00.000000",
+ "modified": "2026-12-08 11:00:00.000000",
  "links": [
   {
    "group": "Households",
@@ -916,19 +916,22 @@
    "fieldname": "q6_2_how_frequently_do_you_get_drinking_wat",
    "fieldtype": "Select",
    "label": "6.2. How frequently do you get drinking water?",
-   "options": "\nDaily\nAlternate Day\nTwice a week\nWeekly"
+   "options": "\nDaily\nAlternate Day\nTwice a week\nWeekly",
+   "depends_on": "eval:doc.q6_1_what_is_the_main_source_of_drinking==\"Piped water connection (HH level taps)\" || doc.q6_1_what_is_the_main_source_of_drinking==\"Public Taps\" || doc.q6_1_what_is_the_main_source_of_drinking==\"Water Tanker\""
   },
   {
    "fieldname": "q6_3_how_many_hours_of_water_supply_are",
    "fieldtype": "Float",
    "label": "6.3. How many hours of water supply are available per day?",
-   "description": "Average number of hours of water supply on a typical supply day."
+   "description": "Average number of hours of water supply on a typical supply day.",
+   "depends_on": "eval:doc.q6_1_what_is_the_main_source_of_drinking==\"Piped water connection (HH level taps)\" || doc.q6_1_what_is_the_main_source_of_drinking==\"Public Taps\" || doc.q6_1_what_is_the_main_source_of_drinking==\"Water Tanker\""
   },
   {
    "fieldname": "q6_4_at_what_time_is_the_water_usually",
    "fieldtype": "Data",
    "label": "6.4. At what time is the water usually supplied? (HH:MM AM/PM)",
-   "description": "Usual time of supply, e.g. 06:30 AM."
+   "description": "Usual time of supply, e.g. 06:30 AM.",
+   "depends_on": "eval:doc.q6_1_what_is_the_main_source_of_drinking==\"Piped water connection (HH level taps)\" || doc.q6_1_what_is_the_main_source_of_drinking==\"Public Taps\" || doc.q6_1_what_is_the_main_source_of_drinking==\"Water Tanker\""
   },
   {
    "fieldname": "q6_5_how_many_households_have_toilets_at_ho",
@@ -1039,7 +1042,7 @@
    "fieldname": "q6_17_what_is_the_condition_of_roads_in",
    "fieldtype": "Small Text",
    "label": "6.17. What is the condition of roads in the settlement?",
-   "options": "CC Roads\nTar Roads\nNo Proper Roads\nOther (specify)",
+   "options": "CC Roads\nNormal Roads\nNo Proper Roads\nOther (specify)",
    "description": "Select all that apply."
   },
   {
@@ -1174,7 +1177,7 @@
    "fieldname": "q7_6_who_operates_the_skill_development_cen",
    "fieldtype": "Select",
    "label": "7.6. Who operates the Skill Development Centre?",
-   "options": "\nGovernment\nPrivate\nNGO",
+   "options": "\nGovernment\nPrivate\nNGO\nNo Skill Development Centre",
    "depends_on": "eval:doc.q7_5_are_there_any_skill_development_centre==\"Yes\""
   },
   {

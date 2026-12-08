@@ -31,6 +31,12 @@ def execute():
 			for old, new in mapping.items():
 				frappe.db.sql(f"update `tab{TABLE}` set `{fieldname}` = %s where `{fieldname}` = %s", (new, old))
 
+	# 6.17: "Tar Roads" is now "Normal Roads"
+	roads = column("q6_17_")
+	if roads:
+		for name, value in frappe.db.sql(f"select name, `{roads}` from `tab{TABLE}` where `{roads}` like %s", ("%Tar Roads%",)):
+			frappe.db.set_value(TABLE, name, roads, value.replace("Tar Roads", "Normal Roads"), update_modified=False)
+
 	# 6.1 is now a single answer: keep the first one that was picked
 	water = column("q6_1_")
 	if water:
