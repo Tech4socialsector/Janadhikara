@@ -5,30 +5,30 @@
 // and administrators. An optional `image` (imported from
 // src/assets/user-guide/) shows as a screenshot above the text.
 
-import aboutImage from '@/assets/user-guide/about.png'
-import gettingStartedImage from '@/assets/user-guide/getting-started.png'
-import homeImage from '@/assets/user-guide/home.png'
-import recordsImage from '@/assets/user-guide/records.png'
-import householdsImage from '@/assets/user-guide/households.png'
-import searchImage from '@/assets/user-guide/search.png'
-import worklistImage from '@/assets/user-guide/worklist.png'
-import dashboardImage from '@/assets/user-guide/dashboard.png'
-import offlineImage from '@/assets/user-guide/offline.png'
-import supportImage from '@/assets/user-guide/support.png'
-import aiAssistantImage from '@/assets/user-guide/ai-assistant.png'
-import entitlementsImage from '@/assets/user-guide/entitlements.png'
-import adminSetupImage from '@/assets/user-guide/admin-setup.png'
-import adminPeopleImage from '@/assets/user-guide/admin-people.png'
-import adminAiImage from '@/assets/user-guide/admin-ai.png'
+import aboutImage from "@/assets/user-guide/about.png";
+import gettingStartedImage from "@/assets/user-guide/getting-started.png";
+import homeImage from "@/assets/user-guide/home.png";
+import recordsImage from "@/assets/user-guide/records.png";
+import householdsImage from "@/assets/user-guide/households.png";
+import searchImage from "@/assets/user-guide/search.png";
+import worklistImage from "@/assets/user-guide/worklist.png";
+import dashboardImage from "@/assets/user-guide/dashboard.png";
+import offlineImage from "@/assets/user-guide/offline.png";
+import supportImage from "@/assets/user-guide/support.png";
+import aiAssistantImage from "@/assets/user-guide/ai-assistant.png";
+import entitlementsImage from "@/assets/user-guide/entitlements.png";
+import adminSetupImage from "@/assets/user-guide/admin-setup.png";
+import adminPeopleImage from "@/assets/user-guide/admin-people.png";
+import adminAiImage from "@/assets/user-guide/admin-ai.png";
 
 export const GUIDE_SECTIONS = [
-  {
-    id: 'about',
-    image: aboutImage,
-    title: 'About Janadhikara',
-    icon: 'book-open',
-    summary: 'What the app is for and who uses it.',
-    html: `
+	{
+		id: "about",
+		image: aboutImage,
+		title: "About Janadhikara",
+		icon: "book-open",
+		summary: "What the app is for and who uses it.",
+		html: `
       <p><strong>Janadhikara</strong> is where field teams record, review and track programme data: settlements, households and individuals, with tasks, a dashboard and support in one place.</p>
       <h3>What you can do here</h3>
       <ul>
@@ -42,14 +42,14 @@ export const GUIDE_SECTIONS = [
       <h3>How this guide is organised</h3>
       <p>Each topic covers one part of the app. Use <strong>On this page</strong> to jump within a topic, and the arrows or dots at the bottom to move between topics.</p>
     `,
-  },
-  {
-    id: 'getting-started',
-    image: gettingStartedImage,
-    title: 'Signing in',
-    icon: 'log-in',
-    summary: 'Sign in, reset a password, install on a phone.',
-    html: `
+	},
+	{
+		id: "getting-started",
+		image: gettingStartedImage,
+		title: "Signing in",
+		icon: "log-in",
+		summary: "Sign in, reset a password, install on a phone.",
+		html: `
       <p>Sign in with the email and password your coordinator gave you. If your organisation uses a provider such as Google, use the matching <strong>Continue with</strong> button. Signing in always opens the Home page.</p>
       <h3>Forgot your password</h3>
       <p>Use the <strong>Forgot password?</strong> link on the sign-in screen. A reset link is sent to your email.</p>
@@ -61,14 +61,14 @@ export const GUIDE_SECTIONS = [
       <h3>Your account menu</h3>
       <p>The round picture at the right end of the top bar opens Settings, Switch to Desk, Refresh, Clear site data, Help and Logout.</p>
     `,
-  },
-  {
-    id: 'home',
-    image: homeImage,
-    title: 'Home page',
-    icon: 'layout-grid',
-    summary: 'Announcements and your groups of tiles.',
-    html: `
+	},
+	{
+		id: "home",
+		image: homeImage,
+		title: "Home page",
+		icon: "layout-grid",
+		summary: "Announcements and your groups of tiles.",
+		html: `
       <p>Home shows announcements from your coordinators, then your tiles in groups such as Administration, Dashboard &amp; Reports, Base Line and Help &amp; Support.</p>
       <h3>Opening a tile</h3>
       <ul>
@@ -81,14 +81,14 @@ export const GUIDE_SECTIONS = [
       <h3>Finding your way back</h3>
       <p>The trail at the top of every page (for example Home / Base Line / Household Profile) is made of links. Click any part to go back to it.</p>
     `,
-  },
-  {
-    id: 'records',
-    image: recordsImage,
-    title: 'Viewing and editing records',
-    icon: 'file-text',
-    summary: 'Lists, search, filters and forms.',
-    html: `
+	},
+	{
+		id: "records",
+		image: recordsImage,
+		title: "Viewing and editing records",
+		icon: "file-text",
+		summary: "Lists, search, filters and forms.",
+		html: `
       <p>Opening a tile shows a list of its records. Tap a row to open it, or <strong>New</strong> to create one.</p>
       <h3>Searching, filtering and sorting</h3>
       <ul>
@@ -110,14 +110,14 @@ export const GUIDE_SECTIONS = [
       <h3>Unsaved drafts</h3>
       <p>If you leave a form unfinished, the app keeps a draft and offers to restore it next time. Choose Discard to start fresh.</p>
     `,
-  },
-  {
-    id: 'households',
-    image: householdsImage,
-    title: 'Households and members',
-    icon: 'users',
-    summary: 'Family members, roster and individual profiles.',
-    html: `
+	},
+	{
+		id: "households",
+		image: householdsImage,
+		title: "Households and members",
+		icon: "users",
+		summary: "Family members, roster and individual profiles.",
+		html: `
       <p>A household lists its members in a table. Each member can have their own Individual Profile.</p>
       <h3>Adding members</h3>
       <ul>
@@ -127,14 +127,14 @@ export const GUIDE_SECTIONS = [
       <h3>Family members strip</h3>
       <p>When you open a household again, a Family members strip shows how many members are enrolled, and lists those still waiting. Choose <strong>Add profile</strong> against a name to create their Individual Profile.</p>
     `,
-  },
-  {
-    id: 'search',
-    image: searchImage,
-    title: 'Quick search',
-    icon: 'search',
-    summary: 'Jump anywhere with Ctrl+K.',
-    html: `
+	},
+	{
+		id: "search",
+		image: searchImage,
+		title: "Quick search",
+		icon: "search",
+		summary: "Jump anywhere with Ctrl+K.",
+		html: `
       <p>Press <strong>Ctrl+K</strong> (Cmd+K on a Mac), or tap the search icon, to open quick search from anywhere.</p>
       <h3>What it can do</h3>
       <ul>
@@ -143,14 +143,14 @@ export const GUIDE_SECTIONS = [
         <li>Find a record by name. It only searches what you are allowed to see.</li>
       </ul>
     `,
-  },
-  {
-    id: 'worklist',
-    image: worklistImage,
-    title: 'Worklist',
-    icon: 'check-square',
-    summary: 'Your tasks, in a list or a calendar.',
-    html: `
+	},
+	{
+		id: "worklist",
+		image: worklistImage,
+		title: "Worklist",
+		icon: "check-square",
+		summary: "Your tasks, in a list or a calendar.",
+		html: `
       <p>Worklist is your list of tasks: things assigned to you, or to someone whose worklist you may view.</p>
       <h3>Views</h3>
       <ul>
@@ -160,28 +160,28 @@ export const GUIDE_SECTIONS = [
       <h3>Tasks on a record</h3>
       <p>Tasks created from a record also appear on that record, so you can see what is pending without leaving it.</p>
     `,
-  },
-  {
-    id: 'dashboard',
-    image: dashboardImage,
-    title: 'Dashboard',
-    icon: 'layout-dashboard',
-    summary: 'Numbers and charts, down to the records.',
-    html: `
+	},
+	{
+		id: "dashboard",
+		image: dashboardImage,
+		title: "Dashboard",
+		icon: "layout-dashboard",
+		summary: "Numbers and charts, down to the records.",
+		html: `
       <p>Dashboard shows the numbers and charts behind the households and individuals recorded so far.</p>
       <h3>Narrowing the view</h3>
       <p>Use the filters at the top to limit the numbers, for example to one settlement.</p>
       <h3>Going into the detail</h3>
       <p>Tap a number or a chart segment to see the exact records behind it.</p>
     `,
-  },
-  {
-    id: 'offline',
-    image: offlineImage,
-    title: 'Working offline',
-    icon: 'cloud-off',
-    summary: 'Save without signal and upload later.',
-    html: `
+	},
+	{
+		id: "offline",
+		image: offlineImage,
+		title: "Working offline",
+		icon: "cloud-off",
+		summary: "Save without signal and upload later.",
+		html: `
       <p>Janadhikara keeps working without a signal.</p>
       <h3>What stays available</h3>
       <p>Anything you have already opened, such as a list or a record, opens again with no connection.</p>
@@ -194,14 +194,14 @@ export const GUIDE_SECTIONS = [
       <h3>The connection dot</h3>
       <p>A small dot near the top shows your connection: green is online, amber is slow, red is offline.</p>
     `,
-  },
-  {
-    id: 'support',
-    image: supportImage,
-    title: 'Support requests',
-    icon: 'life-buoy',
-    summary: 'Raise an issue and follow it to closure.',
-    html: `
+	},
+	{
+		id: "support",
+		image: supportImage,
+		title: "Support requests",
+		icon: "life-buoy",
+		summary: "Raise an issue and follow it to closure.",
+		html: `
       <p>Open <strong>Support</strong> from Home to raise a request or see the ones you have raised.</p>
       <h3>Raising a request</h3>
       <ul>
@@ -211,14 +211,14 @@ export const GUIDE_SECTIONS = [
       <h3>Following it</h3>
       <p>Open a request to read replies and add your own. The status moves from Open to Resolved and Closed, and the Respond by column shows when an answer is due.</p>
     `,
-  },
-  {
-    id: 'entitlements',
-    image: entitlementsImage,
-    title: 'Schemes you can apply for',
-    icon: 'gift',
-    summary: 'Who is eligible for which scheme.',
-    html: `
+	},
+	{
+		id: "entitlements",
+		image: entitlementsImage,
+		title: "Schemes you can apply for",
+		icon: "gift",
+		summary: "Who is eligible for which scheme.",
+		html: `
       <p>On a person's or household's form, the <strong>Schemes</strong> box lists the government schemes they may be able to get, worked out from the baseline answers already saved.</p>
       <h3>What the box shows</h3>
       <ul>
@@ -232,29 +232,29 @@ export const GUIDE_SECTIONS = [
       <h3>After changing an answer</h3>
       <p>Save the form, then choose <strong>Check again</strong>. The lists also refresh by themselves after a save and every night.</p>
     `,
-  },
-  {
-    id: 'ai-assistant',
-    image: aiAssistantImage,
-    title: 'AI Assistant',
-    icon: 'sparkles',
-    summary: 'Ask in plain language.',
-    html: `
+	},
+	{
+		id: "ai-assistant",
+		image: aiAssistantImage,
+		title: "AI Assistant",
+		icon: "sparkles",
+		summary: "Ask in plain language.",
+		html: `
       <p>If your coordinator has turned it on, an assistant button (named Nila here) is available at the bottom of the sidebar.</p>
       <h3>What to ask</h3>
       <p>Ask it to find a record, summarise counts, or create or update a record. It can take you straight to the right page.</p>
       <h3>What it can reach</h3>
       <p>It sees and changes only what you are allowed to, and only the record types your administrator has approved for it, so it may know less than the whole app.</p>
     `,
-  },
-  {
-    id: 'admin-setup',
-    image: adminSetupImage,
-    title: 'Workspace setup',
-    icon: 'settings',
-    adminOnly: true,
-    summary: 'Branding, Home groups, announcements.',
-    html: `
+	},
+	{
+		id: "admin-setup",
+		image: adminSetupImage,
+		title: "Workspace setup",
+		icon: "settings",
+		adminOnly: true,
+		summary: "Branding, Home groups, announcements.",
+		html: `
       <p>Open <strong>Settings</strong> from the account menu or the sidebar to set up the workspace.</p>
       <h3>What you can configure</h3>
       <ul>
@@ -266,14 +266,14 @@ export const GUIDE_SECTIONS = [
       <h3>Renaming a group</h3>
       <p>Open the group and use Rename. Items stay as they are.</p>
     `,
-  },
-  {
-    id: 'admin-schemes',
-    title: 'Adding schemes',
-    icon: 'gift',
-    adminOnly: true,
-    summary: 'Write a scheme and its eligibility rules.',
-    html: `
+	},
+	{
+		id: "admin-schemes",
+		title: "Adding schemes",
+		icon: "gift",
+		adminOnly: true,
+		summary: "Write a scheme and its eligibility rules.",
+		html: `
       <p>Open <strong>Entitlement Schemes</strong> in Administration and choose New.</p>
       <h3>Describe the scheme</h3>
       <p>Give its name, department, whether each person or each household is checked, the benefit, how to apply, an official link and the dates it is open. Leave City empty for every city, or name the city for a scheme with city-specific rules.</p>
@@ -288,31 +288,31 @@ export const GUIDE_SECTIONS = [
       <h3>After saving</h3>
       <p>Everyone is checked against the scheme in the background. The Eligible Schemes list under Base Line shows the results across all people.</p>
     `,
-  },
-  {
-    id: 'admin-people',
-    image: adminPeopleImage,
-    title: 'Organisations and workers',
-    icon: 'building-2',
-    adminOnly: true,
-    summary: 'Partners and their sign-in accounts.',
-    html: `
+	},
+	{
+		id: "admin-people",
+		image: adminPeopleImage,
+		title: "Organisations and workers",
+		icon: "building-2",
+		adminOnly: true,
+		summary: "Partners and their sign-in accounts.",
+		html: `
       <p><strong>Partner Details</strong> holds each partner organisation.</p>
       <h3>Adding workers</h3>
       <p>Add a worker in the Employees table of the partner. Giving them an email address creates their sign-in account if one does not exist yet.</p>
     `,
-  },
-  {
-    id: 'admin-ai',
-    image: adminAiImage,
-    title: 'AI data access',
-    icon: 'shield',
-    adminOnly: true,
-    summary: 'Which records the assistant may reach.',
-    html: `
+	},
+	{
+		id: "admin-ai",
+		image: adminAiImage,
+		title: "AI data access",
+		icon: "shield",
+		adminOnly: true,
+		summary: "Which records the assistant may reach.",
+		html: `
       <p>Every record type starts with its AI Data Policy switched off, so the assistant cannot read or change it until an administrator reviews and enables it.</p>
       <h3>Enabling a record type</h3>
       <p>Enable only what you want the assistant to reach, field by field if needed.</p>
     `,
-  },
-]
+	},
+];

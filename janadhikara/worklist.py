@@ -77,7 +77,9 @@ def household_updated(doc, method=None):
 		return
 
 	before = doc.get_doc_before_save()
-	if (before and before.get("validation_status") == "Revision Needed") or doc.get("validation_status") in DONE_STATUSES:
+	if (before and before.get("validation_status") == "Revision Needed") or doc.get(
+		"validation_status"
+	) in DONE_STATUSES:
 		# Frappe tells the assignee itself when an assignment is closed - don't say it twice.
 		frappe.flags.janadhikara_system_close = True
 		try:
@@ -132,11 +134,16 @@ def notify_new_task(doc, method=None):
 	if not doc.allocated_to or not frappe.db.get_value("User", doc.allocated_to, "enabled"):
 		return
 
-	task = (doc.get("task_title") or frappe.utils.strip_html(doc.description or "") or _("a new task")).strip()
+	task = (
+		doc.get("task_title") or frappe.utils.strip_html(doc.description or "") or _("a new task")
+	).strip()
 	if doc.allocated_to == giver:
 		# A task you add for yourself: Frappe never notifies a user about their own
 		# action, so it goes out with no sender - it still pops up, emails and pushes.
-		log = {"type": "Assignment", "subject": _("Added to your worklist: {0}").format(frappe.bold(task[:140]))}
+		log = {
+			"type": "Assignment",
+			"subject": _("Added to your worklist: {0}").format(frappe.bold(task[:140])),
+		}
 	else:
 		giver_name = frappe.db.get_value("User", giver, "full_name") or giver
 		log = {
@@ -208,10 +215,17 @@ def get_team_members():
 	members, seen = [], set()
 	for row in rows:
 		user = row.user or row.email
-		if not user or user == me or user in seen or not frappe.db.exists("User", {"name": user, "enabled": 1}):
+		if (
+			not user
+			or user == me
+			or user in seen
+			or not frappe.db.exists("User", {"name": user, "enabled": 1})
+		):
 			continue
 		seen.add(user)
-		members.append({"user": user, "full_name": row.worker_name or user, "role": row.role, "partner": row.parent})
+		members.append(
+			{"user": user, "full_name": row.worker_name or user, "role": row.role, "partner": row.parent}
+		)
 	return members
 
 
@@ -224,8 +238,20 @@ def get_team_tasks(user):
 		"ToDo",
 		filters={"allocated_to": user},
 		fields=[
-			"name", "task_title", "description", "status", "date", "task_time", "creation", "priority", "reference_type", "reference_name",
-			"allocated_to", "assigned_by", "assigned_by_full_name", "modified",
+			"name",
+			"task_title",
+			"description",
+			"status",
+			"date",
+			"task_time",
+			"creation",
+			"priority",
+			"reference_type",
+			"reference_name",
+			"allocated_to",
+			"assigned_by",
+			"assigned_by_full_name",
+			"modified",
 		],
 		order_by="modified desc",
 		limit_page_length=300,
@@ -234,7 +260,9 @@ def get_team_tasks(user):
 
 # --- A notification for every change to a task ---------------------------------
 def _task_title(doc):
-	return (doc.get("task_title") or frappe.utils.strip_html(doc.get("description") or "") or _("a task")).strip()[:140]
+	return (
+		doc.get("task_title") or frappe.utils.strip_html(doc.get("description") or "") or _("a task")
+	).strip()[:140]
 
 
 def _email(user):
@@ -261,7 +289,9 @@ def _notify_task(todo, users, subject, from_user=None, reference=True):
 				# by one person we leave the sender off so they still get the alert.
 				"from_user": from_user if from_user and from_user != user else None,
 				"email_content": todo.get("description"),
-				"link": frappe.utils.get_url(f"/janadhikara/todo/{todo.name}") if reference else frappe.utils.get_url("/janadhikara/worklist"),
+				"link": frappe.utils.get_url(f"/janadhikara/todo/{todo.name}")
+				if reference
+				else frappe.utils.get_url("/janadhikara/worklist"),
 			},
 		)
 
@@ -288,7 +318,9 @@ def todo_changed(doc, method=None):
 			}.get(doc.status, _("set it to {0}").format(doc.status))
 		)
 	if (before.date != doc.date) or (str(before.get("task_time") or "") != str(doc.get("task_time") or "")):
-		when = " ".join(filter(None, [str(doc.date or ""), str(doc.get("task_time") or "")[:5]])) or _("no date")
+		when = " ".join(filter(None, [str(doc.date or ""), str(doc.get("task_time") or "")[:5]])) or _(
+			"no date"
+		)
 		changes.append(_("rescheduled it to {0}").format(when))
 	if before.priority != doc.priority:
 		changes.append(_("changed its priority to {0}").format(doc.priority))
@@ -329,5 +361,9 @@ def todo_deleted(doc, method=None):
 	if not parties:
 		parties = {actor}
 	_notify_task(
-		doc, parties, _("{0} deleted the task: {1}").format(actor_name, frappe.bold(_task_title(doc))), actor, reference=False
+		doc,
+		parties,
+		_("{0} deleted the task: {1}").format(actor_name, frappe.bold(_task_title(doc))),
+		actor,
+		reference=False,
 	)

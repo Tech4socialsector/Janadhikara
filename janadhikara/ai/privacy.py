@@ -19,14 +19,35 @@ import re
 
 # People's names: the model refers to people by record ID only.
 NAME_FIELDNAMES = {
-	"member_name", "respondent_name", "household_head_name", "orw_name", "worker_name", "employee_name",
-	"contact_person", "full_name", "first_name", "last_name",
+	"member_name",
+	"respondent_name",
+	"household_head_name",
+	"orw_name",
+	"worker_name",
+	"employee_name",
+	"contact_person",
+	"full_name",
+	"first_name",
+	"last_name",
 }
 # Everything that identifies, locates or contacts a person. The model never sees these values: it gets a
 # placeholder (see token()) that the app replaces with the real value, for the signed-in user only, in the reply.
 PERSONAL_FIELDNAMES = NAME_FIELDNAMES | {
-	"mobile_number", "contact_number", "phone", "email", "address", "house_no", "street_name", "latitude",
-	"longitude", "geo_location", "date_of_birth", "dob", "udid_number", "consent_taken_by", "user",
+	"mobile_number",
+	"contact_number",
+	"phone",
+	"email",
+	"address",
+	"house_no",
+	"street_name",
+	"latitude",
+	"longitude",
+	"geo_location",
+	"date_of_birth",
+	"dob",
+	"udid_number",
+	"consent_taken_by",
+	"user",
 }
 PERSONAL_OPTIONS = {"Phone", "Email", "URL"}
 PERSONAL_FIELDTYPES = {"Geolocation", "Phone"}

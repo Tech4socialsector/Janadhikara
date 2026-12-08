@@ -48,7 +48,9 @@ class HouseholdProfile(Document):
 		if self.availability_for_survey != "Going Ahead":
 			return
 		if not self.consent_given:
-			frappe.throw(_("Record the respondent's consent (DPDP) before collecting the household's details."))
+			frappe.throw(
+				_("Record the respondent's consent (DPDP) before collecting the household's details.")
+			)
 		self.consent_date = self.consent_date or today()
 		self.consent_taken_by = self.consent_taken_by or frappe.session.user
 
@@ -60,14 +62,17 @@ class HouseholdProfile(Document):
 	def fill_from_places(self):
 		"""The partner follows the settlement."""
 		if self.settlement and not self.partner_organization:
-			self.partner_organization = frappe.db.get_value(settlement_doctype(), self.settlement, "partner_organization")
+			self.partner_organization = frappe.db.get_value(
+				settlement_doctype(), self.settlement, "partner_organization"
+			)
 
 	def set_profiles_match(self):
 		"""Ticked when the Individual Profiles captured equal the members staying in the household."""
 		if self.is_new():
 			return
 		self.profiles_match_members = int(
-			self.member_count not in (None, "") and frappe.db.count("Individual Profile", {"household": self.name}) == cint(self.member_count)
+			self.member_count not in (None, "")
+			and frappe.db.count("Individual Profile", {"household": self.name}) == cint(self.member_count)
 		)
 
 	def set_member_count(self):
@@ -96,7 +101,9 @@ class HouseholdProfile(Document):
 		if employee and not self.partner_organization:
 			self.partner_organization = employee.parent
 		if self.partner_organization and not self.organization_name:
-			self.organization_name = frappe.db.get_value("Partner Details", self.partner_organization, "organization_name")
+			self.organization_name = frappe.db.get_value(
+				"Partner Details", self.partner_organization, "organization_name"
+			)
 
 
 def settlement_doctype():
@@ -109,12 +116,22 @@ def count_households(settlement):
 	doctype = settlement_doctype()
 	if settlement and frappe.db.exists(doctype, settlement):
 		frappe.db.set_value(
-			doctype, settlement, "households_profiled", frappe.db.count("Household Profile", {"settlement": settlement}), update_modified=False
+			doctype,
+			settlement,
+			"households_profiled",
+			frappe.db.count("Household Profile", {"settlement": settlement}),
+			update_modified=False,
 		)
 
 
 def household_label(doc):
 	"""How a household is shown when picking it (e.g. in an Individual Profile): the HHID, the head of the family and
 	the house, so households whose heads share a name can be told apart."""
-	house = ", ".join(v for v in (doc.get("house_no") and _("House {0}").format(doc.get("house_no")), doc.get("street_name")) if v)
-	return " · ".join(v for v in (doc.get("hhid") or doc.get("name"), doc.get("household_head_name"), house) if v)
+	house = ", ".join(
+		v
+		for v in (doc.get("house_no") and _("House {0}").format(doc.get("house_no")), doc.get("street_name"))
+		if v
+	)
+	return " · ".join(
+		v for v in (doc.get("hhid") or doc.get("name"), doc.get("household_head_name"), house) if v
+	)

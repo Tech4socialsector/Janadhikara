@@ -38,8 +38,17 @@ class AppSetting(Document):
 	def fill_city_details(self):
 		"""The city is normally chosen once (only a System Manager can change it later); its code, state and map view come from the city directory."""
 		old = self.get_doc_before_save()
-		if old and old.city_code and old.city_name != self.city_name and "System Manager" not in frappe.get_roles():
-			frappe.throw(_("The city of this site is set to {0}; only a System Manager can change it.").format(old.city_name))
+		if (
+			old
+			and old.city_code
+			and old.city_name != self.city_name
+			and "System Manager" not in frappe.get_roles()
+		):
+			frappe.throw(
+				_("The city of this site is set to {0}; only a System Manager can change it.").format(
+					old.city_name
+				)
+			)
 		city = get_city(self.city_name)
 		if not city:
 			return
@@ -52,9 +61,11 @@ class AppSetting(Document):
 		"""An API key belongs to one provider: when the address changes without a new key being typed,
 		the saved key is removed so it is never sent to a different company."""
 		old = self.get_doc_before_save()
-		if not old or old.ai_api_base_url == self.ai_api_base_url and old.ai_provider == self.ai_provider:
+		if not old or (old.ai_api_base_url == self.ai_api_base_url and old.ai_provider == self.ai_provider):
 			return
 		new_key_typed = bool(self.ai_api_key) and set(str(self.ai_api_key)) != {"*"}
 		if not new_key_typed:
-			frappe.db.delete("__Auth", {"doctype": "App Setting", "name": "App Setting", "fieldname": "ai_api_key"})
+			frappe.db.delete(
+				"__Auth", {"doctype": "App Setting", "name": "App Setting", "fieldname": "ai_api_key"}
+			)
 			self.ai_api_key = ""

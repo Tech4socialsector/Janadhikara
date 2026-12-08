@@ -5,7 +5,8 @@ def execute():
 	"""Data Collector (an Employee link) became Name of the ORW (a User link): carry the saved values over and
 	drop the old label's translations (the new ones are imported on migrate)."""
 	rows = frappe.db.sql(
-		"select name, assigned_worker from `tabHousehold Profile` where ifnull(assigned_worker, '') != ''", as_dict=True
+		"select name, assigned_worker from `tabHousehold Profile` where ifnull(assigned_worker, '') != ''",
+		as_dict=True,
 	)
 	for row in rows:
 		if frappe.db.exists("User", row.assigned_worker):

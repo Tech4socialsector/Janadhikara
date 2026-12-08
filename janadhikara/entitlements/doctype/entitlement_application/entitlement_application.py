@@ -7,7 +7,12 @@ from frappe.utils import date_diff, get_datetime, now_datetime, nowdate
 
 from janadhikara.entitlements import follow_up, stages
 
-STAGE_DATE_FIELD = {"Applied": "applied_on", "Approved": "decision_on", "Rejected": "decision_on", "Benefit received": "benefit_received_on"}
+STAGE_DATE_FIELD = {
+	"Applied": "applied_on",
+	"Approved": "decision_on",
+	"Rejected": "decision_on",
+	"Benefit received": "benefit_received_on",
+}
 # what else is worth a line in the timeline when it changes
 TRACKED = {"reference_no": "Reference no.", "assigned_to": "Worker", "next_follow_up": "Next follow-up"}
 
@@ -15,7 +20,10 @@ TRACKED = {"reference_no": "Reference no.", "assigned_to": "Worker", "next_follo
 class EntitlementApplication(Document):
 	def before_insert(self):
 		if not self.match:
-			self.match = frappe.db.get_value("Entitlement Match", {"scheme": self.scheme, "target_doctype": self.target_doctype, "target": self.target})
+			self.match = frappe.db.get_value(
+				"Entitlement Match",
+				{"scheme": self.scheme, "target_doctype": self.target_doctype, "target": self.target},
+			)
 		self.copy_documents()
 		self.take_snapshot()
 
@@ -29,8 +37,16 @@ class EntitlementApplication(Document):
 		if not frappe.db.exists("Entitlement Scheme", self.scheme):
 			frappe.throw(_("Choose a scheme."))
 		before = self.get_doc_before_save()
-		if before and (before.scheme, before.target_doctype, before.target) != (self.scheme, self.target_doctype, self.target):
-			frappe.throw(_("The scheme and the person of an application cannot be changed. Start a new application instead."))
+		if before and (before.scheme, before.target_doctype, before.target) != (
+			self.scheme,
+			self.target_doctype,
+			self.target,
+		):
+			frappe.throw(
+				_(
+					"The scheme and the person of an application cannot be changed. Start a new application instead."
+				)
+			)
 		stages.check_move(self, before.status if before else None)
 		field = STAGE_DATE_FIELD.get(self.status)
 		if field and not self.get(field):
@@ -54,23 +70,46 @@ class EntitlementApplication(Document):
 	def on_trash(self):
 		if self.match and frappe.db.exists("Entitlement Match", self.match):
 			frappe.db.set_value("Entitlement Match", self.match, "stage", "", update_modified=False)
-		for todo in frappe.get_all("ToDo", filters={"reference_type": self.doctype, "reference_name": self.name}, pluck="name"):
+		for todo in frappe.get_all(
+			"ToDo", filters={"reference_type": self.doctype, "reference_name": self.name}, pluck="name"
+		):
 			frappe.delete_doc("ToDo", todo, ignore_permissions=True)
 
 	def copy_documents(self):
 		"""The scheme's list of documents becomes this application's checklist."""
 		if self.documents:
 			return
-		for row in frappe.get_all("Scheme Document", filters={"parent": self.scheme, "parenttype": "Entitlement Scheme"}, fields=["document_name", "mandatory", "note"], order_by="idx"):
-			self.append("documents", {"document_name": row.document_name, "mandatory": row.mandatory, "note": row.note, "status": "Pending"})
+		for row in frappe.get_all(
+			"Scheme Document",
+			filters={"parent": self.scheme, "parenttype": "Entitlement Scheme"},
+			fields=["document_name", "mandatory", "note"],
+			order_by="idx",
+		):
+			self.append(
+				"documents",
+				{
+					"document_name": row.document_name,
+					"mandatory": row.mandatory,
+					"note": row.note,
+					"status": "Pending",
+				},
+			)
 
 	def take_snapshot(self):
 		"""Keep the rule results that made the person eligible, as they were when the application started."""
-		match = frappe.db.get_value("Entitlement Match", self.match, ["eligibility", "details", "evaluated_on"], as_dict=True) if self.match else None
+		match = (
+			frappe.db.get_value(
+				"Entitlement Match", self.match, ["eligibility", "details", "evaluated_on"], as_dict=True
+			)
+			if self.match
+			else None
+		)
 		if not match:
 			self.eligibility_snapshot = None
 			return
-		self.eligibility_snapshot = json.dumps({"eligibility": match.eligibility, "groups": json.loads(match.details or "[]")})
+		self.eligibility_snapshot = json.dumps(
+			{"eligibility": match.eligibility, "groups": json.loads(match.details or "[]")}
+		)
 		self.eligibility_checked_on = match.evaluated_on
 
 	def keep_snapshot(self):
@@ -89,7 +128,11 @@ class EntitlementApplication(Document):
 		current = {row.name for row in self.documents}
 		for was in before.documents:
 			if was.mandatory and was.name not in current:
-				frappe.throw(_("{0} is a mandatory document of this scheme and cannot be removed.").format(was.document_name))
+				frappe.throw(
+					_("{0} is a mandatory document of this scheme and cannot be removed.").format(
+						was.document_name
+					)
+				)
 		old = {row.name: row for row in before.documents}
 		for row in self.documents:
 			if row.name in old:
@@ -104,7 +147,11 @@ class EntitlementApplication(Document):
 
 		changes = []
 		if not before or before.status != self.status:
-			changes.append(_("Status: {0}").format(_(self.status)) if before else _("Application started. Status: {0}").format(_(self.status)))
+			changes.append(
+				_("Status: {0}").format(_(self.status))
+				if before
+				else _("Application started. Status: {0}").format(_(self.status))
+			)
 		if before:
 			changes += self._field_changes(before) + self._document_changes(before)
 		if not changes:

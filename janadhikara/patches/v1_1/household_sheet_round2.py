@@ -10,5 +10,10 @@ def execute():
 		"update `tabHousehold Profile` set languages_spoken = replace(languages_spoken, 'Rajbanshi', 'Rajbongshi') where languages_spoken like '%%Rajbanshi%%'"
 	)
 	prefix = "janadhikara:field:Household Profile:"
-	frappe.db.delete("Translation", {"context": prefix + "languages_spoken:option", "source_text": "Rajbanshi"})
-	frappe.db.delete("Translation", {"context": prefix + "person_with_disability:description", "source_text": OLD_DISABILITY_NOTE})
+	frappe.db.delete(
+		"Translation", {"context": prefix + "languages_spoken:option", "source_text": "Rajbanshi"}
+	)
+	frappe.db.delete(
+		"Translation",
+		{"context": prefix + "person_with_disability:description", "source_text": OLD_DISABILITY_NOTE},
+	)

@@ -10,8 +10,16 @@ def execute():
 		if not doc.documents:
 			doc.copy_documents()
 			for idx, row in enumerate(doc.documents, start=1):
-				row.update({"parent": doc.name, "parenttype": doc.doctype, "parentfield": "documents", "idx": idx})
+				row.update(
+					{"parent": doc.name, "parenttype": doc.doctype, "parentfield": "documents", "idx": idx}
+				)
 				row.db_insert()
 		if not doc.eligibility_snapshot:
 			doc.take_snapshot()
-			doc.db_set({"eligibility_snapshot": doc.eligibility_snapshot, "eligibility_checked_on": doc.eligibility_checked_on}, update_modified=False)
+			doc.db_set(
+				{
+					"eligibility_snapshot": doc.eligibility_snapshot,
+					"eligibility_checked_on": doc.eligibility_checked_on,
+				},
+				update_modified=False,
+			)

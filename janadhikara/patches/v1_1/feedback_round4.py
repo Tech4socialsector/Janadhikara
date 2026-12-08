@@ -18,11 +18,20 @@ def execute():
 	if frappe.db.table_exists("Household Cooking Fuel"):
 		chosen = {}
 		for row in frappe.get_all(
-			"Household Cooking Fuel", filters={"parenttype": "Household Profile", "parentfield": "cooking_fuels"}, fields=["parent", "fuel"], order_by="idx"
+			"Household Cooking Fuel",
+			filters={"parenttype": "Household Profile", "parentfield": "cooking_fuels"},
+			fields=["parent", "fuel"],
+			order_by="idx",
 		):
 			chosen.setdefault(row.parent, []).append(row.fuel)
 		for household, fuels in chosen.items():
 			if not frappe.db.get_value("Household Profile", household, "cooking_fuels"):
-				frappe.db.set_value("Household Profile", household, "cooking_fuels", "\n".join(dict.fromkeys(fuels)), update_modified=False)
+				frappe.db.set_value(
+					"Household Profile",
+					household,
+					"cooking_fuels",
+					"\n".join(dict.fromkeys(fuels)),
+					update_modified=False,
+				)
 	for context in CONTEXTS:
 		frappe.db.delete("Translation", {"context": ["like", "janadhikara:field:" + context]})

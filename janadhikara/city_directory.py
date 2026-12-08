@@ -35,8 +35,11 @@ def get_city(name):
 		return None
 	code, state, lat, lng, zoom, south, west, north, east = row
 	return {
-		"name": name, "code": code, "state": state,
-		"map_center": [lat, lng], "map_zoom": zoom,
+		"name": name,
+		"code": code,
+		"state": state,
+		"map_center": [lat, lng],
+		"map_zoom": zoom,
 		"map_bounds": [[south, west], [north, east]],
 	}
 

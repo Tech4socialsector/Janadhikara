@@ -50,17 +50,29 @@ class FieldFunctionMapping(Document):
 				)
 			)
 		if not needs_input and input_fields:
-			frappe.throw(_("{0} doesn't use a second field - clear {1}.").format(frappe.bold(self.function_name), frappe.bold(_("Also Uses Field"))))
+			frappe.throw(
+				_("{0} doesn't use a second field - clear {1}.").format(
+					frappe.bold(self.function_name), frappe.bold(_("Also Uses Field"))
+				)
+			)
 		for row in self.field_mappings:
 			row.function_name = self.function_name
 			if needs_input:
 				idf = meta.get_field(row.input_field)
 				if not idf:
-					frappe.throw(_("Row {0}: {1} doesn't exist on {2}.").format(row.idx, frappe.bold(row.input_field), frappe.bold(self.target_doctype)))
+					frappe.throw(
+						_("Row {0}: {1} doesn't exist on {2}.").format(
+							row.idx, frappe.bold(row.input_field), frappe.bold(self.target_doctype)
+						)
+					)
 				if idf.fieldtype not in func["input_fieldtypes"]:
 					frappe.throw(
 						_("Row {0}: {1} must be a {2} field, but {3} is {4}.").format(
-							row.idx, frappe.bold(_("Also Uses Field")), ", ".join(func["input_fieldtypes"]), frappe.bold(row.input_field), idf.fieldtype
+							row.idx,
+							frappe.bold(_("Also Uses Field")),
+							", ".join(func["input_fieldtypes"]),
+							frappe.bold(row.input_field),
+							idf.fieldtype,
 						)
 					)
 			output = func["outputs"].get(row.output)
@@ -91,7 +103,9 @@ class FieldFunctionMapping(Document):
 			if row.output in seen_outputs:
 				frappe.throw(_("Row {0}: {1} is mapped more than once.").format(row.idx, row.output))
 			if row.target_field in seen_targets:
-				frappe.throw(_("Row {0}: {1} already receives another output.").format(row.idx, row.target_field))
+				frappe.throw(
+					_("Row {0}: {1} already receives another output.").format(row.idx, row.target_field)
+				)
 			seen_outputs.add(row.output)
 			seen_targets.add(row.target_field)
 

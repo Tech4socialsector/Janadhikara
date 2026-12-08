@@ -12,4 +12,3 @@ PATNA_RECORDS = (
 	"PTN Weekly Visit Update",
 	"PTN Mental Health Assessment",
 )
-

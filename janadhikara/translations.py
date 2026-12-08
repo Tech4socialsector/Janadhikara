@@ -7,6 +7,7 @@ Every record carries a context starting with "janadhikara:" so it never touches 
 The Translation list in Desk is the place to edit wording. import_translations() only adds what is
 missing, so edits are never overwritten.
 """
+
 import json
 import os
 
@@ -37,9 +38,9 @@ def ensure_languages(restrict=False):
 		if frappe.db.exists("Language", code):
 			frappe.db.set_value("Language", code, {"enabled": 1, "language_name": name})
 		else:
-			frappe.get_doc({"doctype": "Language", "language_code": code, "language_name": name, "enabled": 1}).insert(
-				ignore_permissions=True
-			)
+			frappe.get_doc(
+				{"doctype": "Language", "language_code": code, "language_name": name, "enabled": 1}
+			).insert(ignore_permissions=True)
 	if restrict:
 		frappe.db.set_value("Language", {"name": ["not in", offered]}, "enabled", 0)
 
@@ -49,14 +50,21 @@ def import_translations():
 	ensure_languages()
 	offered = set(offered_languages())
 	rows = []
-	for filename in sorted(os.listdir(DATA_DIR)):  # translations.json, and one file per extra language (translations_te.json)
+	for filename in sorted(
+		os.listdir(DATA_DIR)
+	):  # translations.json, and one file per extra language (translations_te.json)
 		if filename.startswith("translations") and filename.endswith(".json"):
 			with open(os.path.join(DATA_DIR, filename), encoding="utf-8") as f:
-				rows += [row for row in json.load(f) if row["language"] in offered]  # only this city's languages
+				rows += [
+					row for row in json.load(f) if row["language"] in offered
+				]  # only this city's languages
 	existing = {
 		(r.language, r.context, r.source_text)
 		for r in frappe.get_all(
-			"Translation", filters={"context": ["like", PREFIX + "%"]}, fields=["language", "context", "source_text"], limit_page_length=0
+			"Translation",
+			filters={"context": ["like", PREFIX + "%"]},
+			fields=["language", "context", "source_text"],
+			limit_page_length=0,
 		)
 	}
 	created = 0
@@ -90,8 +98,11 @@ def _import_in_background():
 	frappe.cache.set_value(key, 1, expires_in_sec=600)
 	# one at a time: a second request while it is queued or running adds nothing (a busy queue also holds up a deploy's migrate)
 	frappe.enqueue(
-		"janadhikara.translations.import_translations", queue="long", timeout=1800,
-		job_id="janadhikara_import_translations", deduplicate=True,
+		"janadhikara.translations.import_translations",
+		queue="long",
+		timeout=1800,
+		job_id="janadhikara_import_translations",
+		deduplicate=True,
 	)
 
 

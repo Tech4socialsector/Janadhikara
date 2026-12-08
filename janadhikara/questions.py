@@ -32,7 +32,11 @@ def ensure_answers_table(doctype):
 		return fieldname
 	meta = frappe.get_meta(doctype)
 	if meta.istable or meta.issingle:
-		frappe.throw(_("{0} cannot hold questions - it is a child table or a single doctype.").format(frappe.bold(doctype)))
+		frappe.throw(
+			_("{0} cannot hold questions - it is a child table or a single doctype.").format(
+				frappe.bold(doctype)
+			)
+		)
 	if meta.has_field(ANSWERS_FIELDNAME):
 		frappe.throw(
 			_("{0} already has a field named {1} that is not a Question Answer table.").format(
@@ -55,10 +59,29 @@ def ensure_answers_table(doctype):
 
 
 QUESTION_FIELDS = [
-	"name", "question_no", "question", "description", "answer_type", "options", "group_type", "section_group", "tab_group", "is_mandatory",
-	"depends_on_question", "depends_on_operator", "depends_on_answer", "section_depends_on_question", "section_depends_on_answer",
-	"show_if_doctype", "show_if_field", "show_if_operator", "show_if_value",
-	"section_show_if_doctype", "section_show_if_field", "section_show_if_operator", "section_show_if_value",
+	"name",
+	"question_no",
+	"question",
+	"description",
+	"answer_type",
+	"options",
+	"group_type",
+	"section_group",
+	"tab_group",
+	"is_mandatory",
+	"depends_on_question",
+	"depends_on_operator",
+	"depends_on_answer",
+	"section_depends_on_question",
+	"section_depends_on_answer",
+	"show_if_doctype",
+	"show_if_field",
+	"show_if_operator",
+	"show_if_value",
+	"section_show_if_doctype",
+	"section_show_if_field",
+	"section_show_if_operator",
+	"section_show_if_value",
 ]
 
 
@@ -153,9 +176,18 @@ def validate_answers(doc, method=None):
 				options = {o.strip() for o in (q.options or "").splitlines()}
 				given = [v.strip() for v in value.splitlines() if v.strip()]
 				if any(v not in options for v in given):
-					frappe.throw(_("Question {0}: {1} is not one of the options.").format(q.question_no, frappe.bold(value)))
+					frappe.throw(
+						_("Question {0}: {1} is not one of the options.").format(
+							q.question_no, frappe.bold(value)
+						)
+					)
 			row.update(
-				{"question_no": q.question_no, "question_text": q.question, "answer_type": q.answer_type, "section_group": q.section_group}
+				{
+					"question_no": q.question_no,
+					"question_text": q.question,
+					"answer_type": q.answer_type,
+					"section_group": q.section_group,
+				}
 			)
 			keep.append(row)
 	if missing:
@@ -166,4 +198,6 @@ def validate_answers(doc, method=None):
 def get_questions_for_validation(doctype):
 	"""Every enabled question for the doctype (validation must see them even if the saving user's
 	list permissions are narrower)."""
-	return frappe.get_all("Question Bank", filters={"for_doctype": doctype, "enabled": 1}, fields=QUESTION_FIELDS)
+	return frappe.get_all(
+		"Question Bank", filters={"for_doctype": doctype, "enabled": 1}, fields=QUESTION_FIELDS
+	)

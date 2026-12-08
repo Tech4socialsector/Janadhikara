@@ -3,7 +3,6 @@ import json
 import frappe
 from frappe.tests import IntegrationTestCase
 
-
 IGNORE_TEST_RECORD_DEPENDENCIES = ["Entitlement Scheme", "Entitlement Match", "User"]
 
 
@@ -28,14 +27,18 @@ class IntegrationTestEntitlementApplication(IntegrationTestCase):
 				"target_doctype": "User",
 				"target": "Administrator",
 				"eligibility": "Eligible",
-				"details": json.dumps([{"group": 1, "rows": [{"label": "Age >= 60", "result": "met", "actual": "64"}]}]),
+				"details": json.dumps(
+					[{"group": 1, "rows": [{"label": "Age >= 60", "result": "met", "actual": "64"}]}]
+				),
 			}
 		).insert(ignore_permissions=True)
 
 	def worker(self):
 		email = "test-orw-applications@example.com"
 		if not frappe.db.exists("User", email):
-			user = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Test ORW", "send_welcome_email": 0}).insert(ignore_permissions=True)
+			user = frappe.get_doc(
+				{"doctype": "User", "email": email, "first_name": "Test ORW", "send_welcome_email": 0}
+			).insert(ignore_permissions=True)
 			user.add_roles("ORW")
 		return email
 
@@ -57,7 +60,10 @@ class IntegrationTestEntitlementApplication(IntegrationTestCase):
 
 	def test_checklist_and_snapshot_are_copied_on_start(self):
 		doc = self.new_application()
-		self.assertEqual([(r.document_name, r.mandatory, r.status) for r in doc.documents], [("Aadhaar", 1, "Pending"), ("Ration card", 0, "Pending")])
+		self.assertEqual(
+			[(r.document_name, r.mandatory, r.status) for r in doc.documents],
+			[("Aadhaar", 1, "Pending"), ("Ration card", 0, "Pending")],
+		)
 		self.assertEqual(doc.match, self.match.name)
 		self.assertEqual(json.loads(doc.eligibility_snapshot)["eligibility"], "Eligible")
 
@@ -111,11 +117,15 @@ class IntegrationTestEntitlementApplication(IntegrationTestCase):
 
 	def test_follow_up_task_follows_the_application(self):
 		doc = self.new_application(next_follow_up=frappe.utils.add_days(frappe.utils.nowdate(), 3))
-		todos = frappe.get_all("ToDo", filters={"reference_name": doc.name, "status": "Open"}, fields=["date"])
+		todos = frappe.get_all(
+			"ToDo", filters={"reference_name": doc.name, "status": "Open"}, fields=["date"]
+		)
 		self.assertEqual(len(todos), 1)
 		doc.next_follow_up = frappe.utils.add_days(frappe.utils.nowdate(), 5)
 		doc.save()
-		todos = frappe.get_all("ToDo", filters={"reference_name": doc.name, "status": "Open"}, fields=["date"])
+		todos = frappe.get_all(
+			"ToDo", filters={"reference_name": doc.name, "status": "Open"}, fields=["date"]
+		)
 		self.assertEqual([str(t.date) for t in todos], [str(doc.next_follow_up)])
 		doc.next_follow_up = None
 		doc.save()

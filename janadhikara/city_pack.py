@@ -53,7 +53,11 @@ def hidden_doctypes():
 
 	pack = current_pack() or {}
 	other_cities = [m for m in CITY_MODULES if m != pack.get("module")]
-	others = frappe.get_all("DocType", filters={"module": ["in", other_cities]}, pluck="name") if other_cities else []
+	others = (
+		frappe.get_all("DocType", filters={"module": ["in", other_cities]}, pluck="name")
+		if other_cities
+		else []
+	)
 	return set(pack.get("hide", [])) | set(others)
 
 
@@ -147,7 +151,9 @@ def _repoint_links(old, new):
 	Setter on its options, the same thing Customize Form writes). The doctypes `old` and `new` themselves are left alone."""
 	from janadhikara.app_modules import APP_MODULES
 
-	doctypes = frappe.get_all("DocType", filters={"module": ["in", APP_MODULES], "custom": 0, "istable": 0}, pluck="name")
+	doctypes = frappe.get_all(
+		"DocType", filters={"module": ["in", APP_MODULES], "custom": 0, "istable": 0}, pluck="name"
+	)
 	for parent in doctypes:
 		if parent in (old, new):
 			continue
@@ -155,13 +161,21 @@ def _repoint_links(old, new):
 			if df.fieldtype != "Link" or df.options != old:
 				continue
 			existing = frappe.db.get_value(
-				"Property Setter", {"doc_type": parent, "field_name": df.fieldname, "property": "options"}, "name"
+				"Property Setter",
+				{"doc_type": parent, "field_name": df.fieldname, "property": "options"},
+				"name",
 			)
 			if existing:
 				frappe.db.set_value("Property Setter", existing, "value", new)
 			else:
 				frappe.make_property_setter(
-					{"doctype": parent, "fieldname": df.fieldname, "property": "options", "value": new, "property_type": "Text"},
+					{
+						"doctype": parent,
+						"fieldname": df.fieldname,
+						"property": "options",
+						"value": new,
+						"property_type": "Text",
+					},
 					is_system_generated=False,
 				)
 			frappe.clear_cache(doctype=parent)
@@ -193,7 +207,11 @@ def _drop_master_links(pack):
 		return
 	for name in frappe.get_all("App Module Group", pluck="name"):
 		setting = frappe.get_doc("App Module Group", name)
-		keep = [row for row in setting.items or [] if not (row.doctype_name or "").startswith(f"{prefix} Municipal ")]
+		keep = [
+			row
+			for row in setting.items or []
+			if not (row.doctype_name or "").startswith(f"{prefix} Municipal ")
+		]
 		if len(keep) != len(setting.items or []):
 			setting.set("items", keep)
 			setting.flags.ignore_permissions = True

@@ -10,7 +10,9 @@ def execute():
 	ensure_statuses()
 	# Revision Needed and Validated are for coordinators: where nobody was ever listed, list them now
 	for name, roles in STATUSES.items():
-		if roles and not frappe.db.exists("Validation Status Role", {"parent": name, "parenttype": "Validation Status"}):
+		if roles and not frappe.db.exists(
+			"Validation Status Role", {"parent": name, "parenttype": "Validation Status"}
+		):
 			doc = frappe.get_doc("Validation Status", name)
 			for role in roles:
 				if frappe.db.exists("Role", role):
@@ -22,7 +24,12 @@ def execute():
 				f"""update `tab{doctype}` set validation_status = `{column}`
 				where ifnull(validation_status, '') = '' and `{column}` in ('Completed', 'Partially Completed')"""
 			)
-	for doctype, fieldnames in (("Household Profile", ("status", "validation_status")), ("Individual Profile", ("documentation_status", "validation_status"))):
+	for doctype, fieldnames in (
+		("Household Profile", ("status", "validation_status")),
+		("Individual Profile", ("documentation_status", "validation_status")),
+	):
 		for fieldname in fieldnames:
-			frappe.db.delete("Translation", {"context": ["like", f"janadhikara:field:{doctype}:{fieldname}:%"]})
+			frappe.db.delete(
+				"Translation", {"context": ["like", f"janadhikara:field:{doctype}:{fieldname}:%"]}
+			)
 	frappe.db.commit()

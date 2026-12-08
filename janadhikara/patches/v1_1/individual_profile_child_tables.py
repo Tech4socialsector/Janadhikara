@@ -19,7 +19,9 @@ def execute():
 		**{f: ("Read Only", r) for f, r in spec["read_only"].items()},
 	}
 	meta = frappe.get_meta("Individual Profile")
-	policy.field_rules = [r for r in policy.field_rules if meta.has_field(r.policy_field) and r.policy_field not in wanted]
+	policy.field_rules = [
+		r for r in policy.field_rules if meta.has_field(r.policy_field) and r.policy_field not in wanted
+	]
 	for field, (handling, reason) in wanted.items():
 		policy.append("field_rules", {"policy_field": field, "handling": handling, "reason": reason})
 	policy.save(ignore_permissions=True)

@@ -7,7 +7,9 @@ def execute():
 	"""Survey Field Unit is no longer part of the app:
 	take them out of the Baseline sidebar, drop their AI policies, and delete
 	the doctypes (with any data) if they still exist."""
-	for item in frappe.get_all("App Module DocType Item", filters={"doctype_name": ["in", UNUSED]}, pluck="name"):
+	for item in frappe.get_all(
+		"App Module DocType Item", filters={"doctype_name": ["in", UNUSED]}, pluck="name"
+	):
 		frappe.delete_doc("App Module DocType Item", item, force=True, ignore_permissions=True)
 
 	for doctype in UNUSED:

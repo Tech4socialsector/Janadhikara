@@ -3,6 +3,7 @@
 Its options are Validation Status records, and each record lists the roles that may use it (empty = everyone), so
 the dropdown, the API and a hand-made request all agree. ORWs see Partially Completed and Completed;
 coordinators also see Revision Needed and Validated. The roles can be changed in the Validation Status list."""
+
 import frappe
 
 COORDINATORS = ["Program Coordinator", "Program Manager", "Organization Admin"]

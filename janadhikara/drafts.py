@@ -53,7 +53,14 @@ def save_draft(doctype, name=None, data=None):
 		frappe.db.set_value(DRAFT, key, "data", data)  # also bumps `modified`
 	else:
 		frappe.get_doc(
-			{"doctype": DRAFT, "draft_key": key, "user": frappe.session.user, "ref_doctype": doctype, "ref_name": name, "data": data}
+			{
+				"doctype": DRAFT,
+				"draft_key": key,
+				"user": frappe.session.user,
+				"ref_doctype": doctype,
+				"ref_name": name,
+				"data": data,
+			}
 		).insert(ignore_permissions=True)
 	return frappe.db.get_value(DRAFT, key, "modified")
 

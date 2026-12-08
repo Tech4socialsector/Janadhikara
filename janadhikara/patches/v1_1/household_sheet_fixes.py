@@ -4,7 +4,11 @@ import frappe
 
 
 def execute():
-	frappe.db.sql("update `tabHousehold Profile` set status = 'Partially Completed' where status not in ('Completed', 'Partially Completed')")
-	if frappe.db.exists("Assam District", "Outside Assam") and not frappe.db.exists("Household Profile", {"allotted_where": "Outside Assam"}):
+	frappe.db.sql(
+		"update `tabHousehold Profile` set status = 'Partially Completed' where status not in ('Completed', 'Partially Completed')"
+	)
+	if frappe.db.exists("Assam District", "Outside Assam") and not frappe.db.exists(
+		"Household Profile", {"allotted_where": "Outside Assam"}
+	):
 		frappe.delete_doc("Assam District", "Outside Assam", force=1, ignore_permissions=True)
 	frappe.db.commit()

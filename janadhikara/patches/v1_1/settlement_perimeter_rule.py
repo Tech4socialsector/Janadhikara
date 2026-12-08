@@ -5,7 +5,9 @@ EXTRA = (("area", "boundary_area"), ("perimeter", "boundary_perimeter"))
 
 
 def execute():
-	for rule in frappe.get_all("Field Function Mapping", filters={"target_doctype": "Settlement"}, pluck="name"):
+	for rule in frappe.get_all(
+		"Field Function Mapping", filters={"target_doctype": "Settlement"}, pluck="name"
+	):
 		doc = frappe.get_doc("Field Function Mapping", rule)
 		have = {row.target_field for row in doc.field_mappings}
 		for output, target in EXTRA:

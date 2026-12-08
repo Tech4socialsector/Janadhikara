@@ -12,8 +12,13 @@ def execute():
 			continue
 		doc = frappe.get_doc("AI Data Policy", name)
 		kept = [
-			row for row in doc.field_rules
-			if not (row.policy_field in NAME_FIELDS and row.handling == "Hidden" and (row.reason or "") in HIDDEN_BY_DEFAULT)
+			row
+			for row in doc.field_rules
+			if not (
+				row.policy_field in NAME_FIELDS
+				and row.handling == "Hidden"
+				and (row.reason or "") in HIDDEN_BY_DEFAULT
+			)
 		]
 		if len(kept) != len(doc.field_rules):
 			doc.field_rules = kept

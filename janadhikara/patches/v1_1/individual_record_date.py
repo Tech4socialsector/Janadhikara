@@ -5,5 +5,7 @@ import frappe
 
 def execute():
 	if frappe.db.has_column("Individual Profile", "record_date"):
-		frappe.db.sql("update `tabIndividual Profile` set record_date = date(creation) where record_date is null")
+		frappe.db.sql(
+			"update `tabIndividual Profile` set record_date = date(creation) where record_date is null"
+		)
 		frappe.db.commit()

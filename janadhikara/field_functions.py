@@ -31,7 +31,10 @@ FIELD_FUNCTIONS = {
 		"outputs": {
 			"latitude": {"label": "Latitude (centre point)", "fieldtypes": NUMBER},
 			"longitude": {"label": "Longitude (centre point)", "fieldtypes": NUMBER},
-			"boundary": {"label": "Boundary polygon (GeoJSON)", "fieldtypes": ["JSON", "Long Text", "Text", "Code"]},
+			"boundary": {
+				"label": "Boundary polygon (GeoJSON)",
+				"fieldtypes": ["JSON", "Long Text", "Text", "Code"],
+			},
 			"area": {"label": "Area (square metres)", "fieldtypes": NUMBER},
 			"perimeter": {"label": "Perimeter (metres)", "fieldtypes": NUMBER},
 			"captured_by": {"label": "Captured by (current user)", "fieldtypes": ["Link", "Data"]},

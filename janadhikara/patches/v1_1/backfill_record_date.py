@@ -8,7 +8,5 @@ def execute():
 	the day they were created."""
 	for doctype in DOCTYPES:
 		if frappe.db.has_column(doctype, "record_date"):
-			frappe.db.sql(
-				f"update `tab{doctype}` set record_date = date(creation) where record_date is null"
-			)
+			frappe.db.sql(f"update `tab{doctype}` set record_date = date(creation) where record_date is null")
 	frappe.db.commit()

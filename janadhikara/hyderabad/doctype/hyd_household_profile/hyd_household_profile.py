@@ -44,7 +44,8 @@ class HYDHouseholdProfile(Document):
 		self.member_count = len(self.household_roster or [])
 		if not self.is_new():
 			self.profiles_match_members = int(
-				bool(self.member_count) and frappe.db.count("HYD Individual Profile", {"household": self.name}) == self.member_count
+				bool(self.member_count)
+				and frappe.db.count("HYD Individual Profile", {"household": self.name}) == self.member_count
 			)
 
 	def set_household_label(self):
@@ -60,7 +61,9 @@ class HYDHouseholdProfile(Document):
 	def fill_from_places(self):
 		"""The partner follows the settlement."""
 		if self.settlement and not self.partner_organization:
-			self.partner_organization = frappe.db.get_value(SETTLEMENT, self.settlement, "partner_organization")
+			self.partner_organization = frappe.db.get_value(
+				SETTLEMENT, self.settlement, "partner_organization"
+			)
 
 	def capture_from_logged_in_user(self):
 		"""Backstop for records not created through the form: the signed-in user is the staff member, their
@@ -71,16 +74,26 @@ class HYDHouseholdProfile(Document):
 		if employee and not self.partner_organization:
 			self.partner_organization = employee.parent
 		if self.partner_organization and not self.organization_name:
-			self.organization_name = frappe.db.get_value("Partner Details", self.partner_organization, "organization_name")
+			self.organization_name = frappe.db.get_value(
+				"Partner Details", self.partner_organization, "organization_name"
+			)
 
 
 def refresh_profiles_match(household):
 	"""Tick (or untick) a household's 'Individual profiles equal the members' box after a profile is added, changed or removed."""
 	if not household or not frappe.db.exists("HYD Household Profile", household):
 		return
-	members = frappe.db.count("HYD Household Member", {"parent": household, "parenttype": "HYD Household Profile"})
+	members = frappe.db.count(
+		"HYD Household Member", {"parent": household, "parenttype": "HYD Household Profile"}
+	)
 	profiles = frappe.db.count("HYD Individual Profile", {"household": household})
-	frappe.db.set_value("HYD Household Profile", household, "profiles_match_members", int(bool(members) and profiles == members), update_modified=False)
+	frappe.db.set_value(
+		"HYD Household Profile",
+		household,
+		"profiles_match_members",
+		int(bool(members) and profiles == members),
+		update_modified=False,
+	)
 
 
 def sync_roster(profile, household=None, remove=False):
@@ -99,7 +112,14 @@ def sync_roster(profile, household=None, remove=False):
 		if not row:
 			# a member already named on the roster (no profile yet) is this profile's row; otherwise it is a new member
 			name = (profile.member_name or "").strip().lower()
-			row = next((r for r in parent.household_roster if not r.individual_profile and (r.member_name or "").strip().lower() == name), None)
+			row = next(
+				(
+					r
+					for r in parent.household_roster
+					if not r.individual_profile and (r.member_name or "").strip().lower() == name
+				),
+				None,
+			)
 			if row:
 				row.individual_profile = profile.name
 			else:
@@ -117,7 +137,11 @@ def count_households(settlement):
 	"""The number of households captured in a settlement, kept up to date automatically."""
 	if settlement and frappe.db.exists(SETTLEMENT, settlement):
 		frappe.db.set_value(
-			SETTLEMENT, settlement, "households_profiled", frappe.db.count("HYD Household Profile", {"settlement": settlement}), update_modified=False
+			SETTLEMENT,
+			settlement,
+			"households_profiled",
+			frappe.db.count("HYD Household Profile", {"settlement": settlement}),
+			update_modified=False,
 		)
 
 

@@ -48,7 +48,9 @@ def is_usable_by(status_name, user=None):
 		return False
 	allowed = set(
 		frappe.get_all(
-			"Validation Status Role", filters={"parent": status_name, "parenttype": "Validation Status"}, pluck="role"
+			"Validation Status Role",
+			filters={"parent": status_name, "parenttype": "Validation Status"},
+			pluck="role",
 		)
 	)
 	return not allowed or bool(allowed & set(frappe.get_roles(user)))
@@ -74,4 +76,6 @@ def check_status_change(doc):
 		frappe.throw(_("You can't set the status {0}.").format(frappe.bold(status)), frappe.PermissionError)
 	before = doc.get_doc_before_save()
 	if before and before.get("validation_status") == "Validated" and not is_usable_by("Validated"):
-		frappe.throw(_("This record is Validated: only a coordinator can change its status."), frappe.PermissionError)
+		frappe.throw(
+			_("This record is Validated: only a coordinator can change its status."), frappe.PermissionError
+		)

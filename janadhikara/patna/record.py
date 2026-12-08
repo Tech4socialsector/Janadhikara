@@ -38,4 +38,6 @@ class PatnaRecord(Document):
 			if employee:
 				self.partner_organization = employee.parent
 		if self.get("partner_organization") and not self.get("organization_name"):
-			self.organization_name = frappe.db.get_value("Partner Details", self.partner_organization, "organization_name")
+			self.organization_name = frappe.db.get_value(
+				"Partner Details", self.partner_organization, "organization_name"
+			)

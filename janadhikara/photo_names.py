@@ -46,7 +46,12 @@ def name_table_photos(doc, table_field, photo_field="photo"):
 			frappe.db.set_value(
 				"File",
 				name,
-				{"file_name": new_name, "file_url": new_url, "attached_to_doctype": doc.doctype, "attached_to_name": doc.name},
+				{
+					"file_name": new_name,
+					"file_url": new_url,
+					"attached_to_doctype": doc.doctype,
+					"attached_to_name": doc.name,
+				},
 				update_modified=False,
 			)
 		if not mine:

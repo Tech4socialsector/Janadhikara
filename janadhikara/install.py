@@ -1,10 +1,10 @@
 import frappe
 
+from janadhikara.helpdesk import ensure_roles
 from janadhikara.menu import ensure_master_sidebar, ensure_module_groups
 from janadhikara.required_fields import seed_required_fields
-from janadhikara.todo_setup import ensure_todo_setup
-from janadhikara.helpdesk import ensure_roles
 from janadhikara.statuses import ensure_statuses
+from janadhikara.todo_setup import ensure_todo_setup
 from janadhikara.translations import ensure_languages, import_translations
 
 

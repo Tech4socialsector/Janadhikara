@@ -15,7 +15,9 @@ def execute():
 	# 1. Clear out the old placeholder and everything that points at it.
 	if frappe.db.exists("AI Data Policy", "Individual Profile"):
 		frappe.delete_doc("AI Data Policy", "Individual Profile", force=True, ignore_permissions=True)
-	for item in frappe.get_all("App Module DocType Item", filters={"doctype_name": "Individual Profile"}, pluck="name"):
+	for item in frappe.get_all(
+		"App Module DocType Item", filters={"doctype_name": "Individual Profile"}, pluck="name"
+	):
 		frappe.delete_doc("App Module DocType Item", item, force=True, ignore_permissions=True)
 	if frappe.db.exists("DocType", "Individual Profile"):
 		frappe.delete_doc("DocType", "Individual Profile", force=True, ignore_permissions=True)
@@ -31,10 +33,20 @@ def execute():
 		frappe.conf.developer_mode = previous
 
 	# 3. Its AI Data Policy is named after its doctype - keep that true.
-	if frappe.db.exists("AI Data Policy", "Household Member") and not frappe.db.exists("AI Data Policy", "Individual Profile"):
-		frappe.db.set_value("AI Data Policy", "Household Member", "target_doctype", "Individual Profile", update_modified=False)
+	if frappe.db.exists("AI Data Policy", "Household Member") and not frappe.db.exists(
+		"AI Data Policy", "Individual Profile"
+	):
+		frappe.db.set_value(
+			"AI Data Policy",
+			"Household Member",
+			"target_doctype",
+			"Individual Profile",
+			update_modified=False,
+		)
 		frappe.rename_doc("AI Data Policy", "Household Member", "Individual Profile", force=True)
 
-	for item in frappe.get_all("App Module DocType Item", filters={"doctype_name": "Individual Profile"}, pluck="name"):
+	for item in frappe.get_all(
+		"App Module DocType Item", filters={"doctype_name": "Individual Profile"}, pluck="name"
+	):
 		frappe.db.set_value("App Module DocType Item", item, "label", "Individual Profile")
 	frappe.db.commit()

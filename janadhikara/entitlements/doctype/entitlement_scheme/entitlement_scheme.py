@@ -13,7 +13,11 @@ class EntitlementScheme(Document):
 			frappe.throw(_("The scheme cannot close before it opens."))
 		for row in self.rules:
 			if not frappe.get_meta(row.rule_doctype).get_field(row.rule_field) and row.rule_field != "age":
-				frappe.throw(_("Row {0}: {1} has no field {2}.").format(row.idx, row.rule_doctype, frappe.bold(row.rule_field)))
+				frappe.throw(
+					_("Row {0}: {1} has no field {2}.").format(
+						row.idx, row.rule_doctype, frappe.bold(row.rule_field)
+					)
+				)
 			if row.operator in NEEDS_VALUE and not (row.value or "").strip():
 				frappe.throw(_("Row {0}: give a value to compare with.").format(row.idx))
 			if row.operator == "between" and len(engine._numbers(row.value)) != 2:

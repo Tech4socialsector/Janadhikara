@@ -19,11 +19,36 @@ from janadhikara.patna import PATNA_RECORDS
 # Held back from the device whatever the permissions say.
 # Doctypes outside the app's own modules that still work offline (the Worklist is made of ToDos).
 EXTRA_DOCTYPES = ("ToDo",)
-EXCLUDED = {"DocType", "Role", "Entitlement", "Individual Document", "Health Condition", "Education Record", "Push Subscription"}
+EXCLUDED = {
+	"DocType",
+	"Role",
+	"Entitlement",
+	"Individual Document",
+	"Health Condition",
+	"Education Record",
+	"Push Subscription",
+}
 
 STORABLE = {
-	"Data", "Select", "Link", "Dynamic Link", "Int", "Float", "Currency", "Percent", "Check", "Date", "Datetime",
-	"Time", "Small Text", "Text", "Phone", "Autocomplete", "Read Only", "Rating", "Duration",
+	"Data",
+	"Select",
+	"Link",
+	"Dynamic Link",
+	"Int",
+	"Float",
+	"Currency",
+	"Percent",
+	"Check",
+	"Date",
+	"Datetime",
+	"Time",
+	"Small Text",
+	"Text",
+	"Phone",
+	"Autocomplete",
+	"Read Only",
+	"Rating",
+	"Duration",
 }
 
 
@@ -75,7 +100,9 @@ def _rows_for(doctype, meta, columns):
 	if not frappe.has_permission(doctype, "read"):
 		return None, []
 	fields = ["name", "modified", *columns]
-	return fields, frappe.get_list(doctype, fields=fields, order_by="modified desc", limit_page_length=MAX_ROWS)
+	return fields, frappe.get_list(
+		doctype, fields=fields, order_by="modified desc", limit_page_length=MAX_ROWS
+	)
 
 
 def _user_pack():
@@ -86,13 +113,24 @@ def _user_pack():
 	filters = {"enabled": 1, "user_type": "System User"}
 	kind, partner = user_scope()
 	if kind == "partner":
-		workers = frappe.get_all("Employee", filters={"parenttype": "Partner Details", "parent": partner}, fields=["user", "email"])
-		allowed = {frappe.session.user} | {w.user for w in workers if w.user} | {w.email for w in workers if w.email}
+		workers = frappe.get_all(
+			"Employee", filters={"parenttype": "Partner Details", "parent": partner}, fields=["user", "email"]
+		)
+		allowed = (
+			{frappe.session.user}
+			| {w.user for w in workers if w.user}
+			| {w.email for w in workers if w.email}
+		)
 		filters["name"] = ["in", list(allowed)]
 	elif kind == "none":
 		filters["name"] = frappe.session.user
 	rows = frappe.get_all("User", filters=filters, fields=["name", "full_name"], limit_page_length=MAX_ROWS)
-	return {"title_field": "full_name", "istable": 0, "columns": ["name", "full_name"], "rows": [[r.name, r.full_name] for r in rows]}
+	return {
+		"title_field": "full_name",
+		"istable": 0,
+		"columns": ["name", "full_name"],
+		"rows": [[r.name, r.full_name] for r in rows],
+	}
 
 
 def _wanted_doctypes():
@@ -111,9 +149,15 @@ def _wanted_doctypes():
 			continue
 		wanted.append(doctype)
 		meta = frappe.get_meta(doctype)
-		if meta.module in APP_MODULES:  # follow links out of the app's own doctypes only (not through User, Role...)
+		if (
+			meta.module in APP_MODULES
+		):  # follow links out of the app's own doctypes only (not through User, Role...)
 			queue += [d for d in _linked_doctypes(meta) if d not in wanted]
-			queue += [df.options for df in meta.fields if df.fieldtype in ("Table", "Table MultiSelect") and df.options]
+			queue += [
+				df.options
+				for df in meta.fields
+				if df.fieldtype in ("Table", "Table MultiSelect") and df.options
+			]
 	return wanted
 
 
@@ -133,7 +177,13 @@ def _team():
 	users = [m["user"] for m in members]
 	if not users:
 		return members, []
-	tasks = frappe.get_all("ToDo", filters={"allocated_to": ["in", users]}, fields=["*"], order_by="modified desc", limit_page_length=MAX_ROWS)
+	tasks = frappe.get_all(
+		"ToDo",
+		filters={"allocated_to": ["in", users]},
+		fields=["*"],
+		order_by="modified desc",
+		limit_page_length=MAX_ROWS,
+	)
 	return members, [{k: _plain_value(v) for k, v in t.items() if v not in (None, "")} for t in tasks]
 
 
@@ -153,7 +203,9 @@ def get_offline_data(since=None):
 		if doctype == "User":
 			table = _user_pack()
 			doctypes["User"] = {
-				"title_field": "full_name", "istable": 0, "names": [r[0] for r in table["rows"]],
+				"title_field": "full_name",
+				"istable": 0,
+				"names": [r[0] for r in table["rows"]],
 				"docs": [{"name": r[0], "full_name": r[1]} for r in table["rows"]],
 			}
 			continue
@@ -163,7 +215,9 @@ def get_offline_data(since=None):
 		if doctype in OWN_RECORD_DOCTYPES:
 			names = frappe.get_list(doctype, pluck="name", limit_page_length=MAX_ROWS)
 			filters = {"modified": [">", since]} if since else {}
-			changed = frappe.get_list(doctype, filters=filters, pluck="name", order_by="modified asc", limit_page_length=MAX_ROWS)
+			changed = frappe.get_list(
+				doctype, filters=filters, pluck="name", order_by="modified asc", limit_page_length=MAX_ROWS
+			)
 			docs = [_record_dict(frappe.get_doc(doctype, n)) for n in changed]
 		else:
 			columns = _columns(meta)
@@ -172,12 +226,19 @@ def get_offline_data(since=None):
 				continue
 			names = [r.name for r in rows]
 			docs = [{f: _plain_value(r.get(f)) for f in fields} for r in rows]
-		doctypes[doctype] = {"title_field": meta.title_field, "istable": 1 if meta.istable else 0, "names": names, "docs": docs}
+		doctypes[doctype] = {
+			"title_field": meta.title_field,
+			"istable": 1 if meta.istable else 0,
+			"names": names,
+			"docs": docs,
+		}
 	team_members, team_tasks = _team()
 	if team_tasks and "ToDo" in doctypes:
 		have = {d["name"] for d in doctypes["ToDo"]["docs"]}
 		doctypes["ToDo"]["docs"] += [t for t in team_tasks if t["name"] not in have]
-		doctypes["ToDo"]["names"] += [t["name"] for t in team_tasks if t["name"] not in doctypes["ToDo"]["names"]]
+		doctypes["ToDo"]["names"] += [
+			t["name"] for t in team_tasks if t["name"] not in doctypes["ToDo"]["names"]
+		]
 	return {
 		"team_members": team_members,
 		"version": 2,
@@ -202,7 +263,10 @@ def _app_meta_doctypes():
 	readable = [
 		d
 		for d in names
-		if d != "Push Subscription" and d not in unused and not frappe.get_meta(d).istable and frappe.has_permission(d, "read")
+		if d != "Push Subscription"
+		and d not in unused
+		and not frappe.get_meta(d).istable
+		and frappe.has_permission(d, "read")
 	]
 	children = set()
 	for d in readable:
@@ -216,17 +280,45 @@ def _app_meta_doctypes():
 # ---- Uploads from the phone (always started by the person, from Sync Data) --------------------------------------
 
 LOG = "Offline Sync Log"
-OWN_RECORD_DOCTYPES = ("Settlement", "HYD Settlement Profile", "HYD Household Profile", "HYD Individual Profile", "Household Profile", "Individual Profile", "ToDo", *PATNA_RECORDS)
+OWN_RECORD_DOCTYPES = (
+	"Settlement",
+	"HYD Settlement Profile",
+	"HYD Household Profile",
+	"HYD Individual Profile",
+	"Household Profile",
+	"Individual Profile",
+	"ToDo",
+	*PATNA_RECORDS,
+)
 FILE_FIELDTYPES = {"Attach", "Attach Image", "Signature", "Image"}
 SKIP_TABLES = {"Individual Document"}  # attachments: never put on a device
-IGNORED_KEYS = {"name", "owner", "creation", "modified", "modified_by", "docstatus", "idx", "parent", "parentfield", "parenttype", "doctype", "__islocal", "__unsaved"}
+IGNORED_KEYS = {
+	"name",
+	"owner",
+	"creation",
+	"modified",
+	"modified_by",
+	"docstatus",
+	"idx",
+	"parent",
+	"parentfield",
+	"parenttype",
+	"doctype",
+	"__islocal",
+	"__unsaved",
+}
 
 
 def _check_doctype(doctype):
 	if doctype in EXCLUDED or not frappe.db.exists("DocType", doctype):
 		frappe.throw(f"{doctype} cannot be uploaded from a device.", frappe.PermissionError)
 	meta = frappe.get_meta(doctype)
-	if (meta.module not in APP_MODULES and doctype not in EXTRA_DOCTYPES) or meta.istable or meta.issingle or meta.custom:
+	if (
+		(meta.module not in APP_MODULES and doctype not in EXTRA_DOCTYPES)
+		or meta.istable
+		or meta.issingle
+		or meta.custom
+	):
 		frappe.throw(f"{doctype} cannot be uploaded from a device.", frappe.PermissionError)
 	return meta
 
@@ -242,8 +334,14 @@ def _earlier(client_id):
 
 def _log(client_id, action, doctype, name):
 	frappe.get_doc(
-		{"doctype": LOG, "client_id": client_id, "action": action, "reference_doctype": doctype,
-		 "reference_name": name, "synced_by": frappe.session.user}
+		{
+			"doctype": LOG,
+			"client_id": client_id,
+			"action": action,
+			"reference_doctype": doctype,
+			"reference_name": name,
+			"synced_by": frappe.session.user,
+		}
 	).insert(ignore_permissions=True)
 
 
@@ -297,7 +395,12 @@ def push_update(client_id, doctype, name, changes, base=None, base_modified=None
 			if _plain(doc.get(fieldname)) != _plain(base.get(fieldname)):
 				df = meta.get_field(fieldname)
 				clashes.append(
-					{"fieldname": fieldname, "label": df.label if df else fieldname, "mine": changes[fieldname], "server": _plain(doc.get(fieldname))}
+					{
+						"fieldname": fieldname,
+						"label": df.label if df else fieldname,
+						"mine": changes[fieldname],
+						"server": _plain(doc.get(fieldname)),
+					}
 				)
 		if clashes:
 			return {"status": "conflict", "fields": clashes, "modified": str(doc.modified)}
@@ -312,6 +415,7 @@ def push_update(client_id, doctype, name, changes, base=None, base_modified=None
 
 
 # ---- "Download my records" -----------------------------------------------------------------------------
+
 
 def _record_dict(doc):
 	data = doc.as_dict(no_nulls=True, convert_dates_to_str=True)

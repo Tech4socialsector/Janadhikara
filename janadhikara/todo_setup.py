@@ -2,6 +2,7 @@
 
 They used to be made only by one-off patches, which a fresh install skips - and the Worklist then failed with "Field not
 permitted in query: task_title". This is the same setup as an idempotent function, run on install and on every migrate."""
+
 import json
 
 import frappe
@@ -49,20 +50,41 @@ def ensure_todo_setup():
 	# Title first, then the rest (only when nobody has arranged the form yet).
 	if not _setting_exists("ToDo", "field_order"):
 		meta = frappe.get_meta("ToDo")
-		others = [f for f in (meta.get("field_order") or [df.fieldname for df in meta.fields]) if f != "task_title"]
+		others = [
+			f for f in (meta.get("field_order") or [df.fieldname for df in meta.fields]) if f != "task_title"
+		]
 		frappe.make_property_setter(
-			{"doctype": "ToDo", "doctype_or_field": "DocType", "property": "field_order", "value": json.dumps(["task_title"] + others), "property_type": "Data"},
+			{
+				"doctype": "ToDo",
+				"doctype_or_field": "DocType",
+				"property": "field_order",
+				"value": json.dumps(["task_title", *others]),
+				"property_type": "Data",
+			},
 			ignore_validate=True,
 		)
 	if not _setting_exists("ToDo", "title_field"):
 		frappe.make_property_setter(
-			{"doctype": "ToDo", "doctype_or_field": "DocType", "property": "title_field", "value": "task_title", "property_type": "Data"},
+			{
+				"doctype": "ToDo",
+				"doctype_or_field": "DocType",
+				"property": "title_field",
+				"value": "task_title",
+				"property_type": "Data",
+			},
 			ignore_validate=True,
 		)
 	for fieldname in HIDDEN_FIELDS:
 		if not _setting_exists("ToDo", "hidden", fieldname):
 			frappe.make_property_setter(
-				{"doctype": "ToDo", "doctype_or_field": "DocField", "fieldname": fieldname, "property": "hidden", "value": "1", "property_type": "Check"},
+				{
+					"doctype": "ToDo",
+					"doctype_or_field": "DocField",
+					"fieldname": fieldname,
+					"property": "hidden",
+					"value": "1",
+					"property_type": "Check",
+				},
 				ignore_validate=True,
 			)
 	frappe.clear_cache(doctype="ToDo")
