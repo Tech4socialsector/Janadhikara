@@ -330,15 +330,36 @@ doc_events = {
 		"on_trash": "janadhikara.customization_log.custom_field_deleted",
 	},
 	"*": {
-		"before_validate": ["janadhikara.validation.resolve_default_tokens", "janadhikara.photo_names.save_photos_from_device"],
+		"before_validate": [
+			"janadhikara.validation.resolve_default_tokens",
+			"janadhikara.photo_names.save_photos_from_device",
+		],
 		"validate": ["janadhikara.questions.validate_answers", "janadhikara.validation.validate_doc"],
 	},
 	"DocType": {"after_insert": "janadhikara.ai.policy.on_doctype_created"},
 	"Error Log": {"before_insert": "janadhikara.security.scrub_error_log"},
-	"Household Profile": {"on_update": ["janadhikara.worklist.household_updated", "janadhikara.entitlements.engine.profile_saved"], "on_trash": "janadhikara.entitlements.engine.profile_deleted"},
-	"HYD Household Profile": {"on_update": ["janadhikara.worklist.household_updated", "janadhikara.entitlements.engine.profile_saved"], "on_trash": "janadhikara.entitlements.engine.profile_deleted"},
-	"Individual Profile": {"on_update": "janadhikara.entitlements.engine.profile_saved", "on_trash": "janadhikara.entitlements.engine.profile_deleted"},
-	"HYD Individual Profile": {"on_update": "janadhikara.entitlements.engine.profile_saved", "on_trash": "janadhikara.entitlements.engine.profile_deleted"},
+	"Household Profile": {
+		"on_update": [
+			"janadhikara.worklist.household_updated",
+			"janadhikara.entitlements.engine.profile_saved",
+		],
+		"on_trash": "janadhikara.entitlements.engine.profile_deleted",
+	},
+	"HYD Household Profile": {
+		"on_update": [
+			"janadhikara.worklist.household_updated",
+			"janadhikara.entitlements.engine.profile_saved",
+		],
+		"on_trash": "janadhikara.entitlements.engine.profile_deleted",
+	},
+	"Individual Profile": {
+		"on_update": "janadhikara.entitlements.engine.profile_saved",
+		"on_trash": "janadhikara.entitlements.engine.profile_deleted",
+	},
+	"HYD Individual Profile": {
+		"on_update": "janadhikara.entitlements.engine.profile_saved",
+		"on_trash": "janadhikara.entitlements.engine.profile_deleted",
+	},
 	"PTN Household Detail": {"on_update": "janadhikara.worklist.household_updated"},
 	"Notification Log": {"after_insert": "janadhikara.push.notification_created"},
 	"Announcement": {"on_update": "janadhikara.announcements.announcement_saved"},

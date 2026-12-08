@@ -42,7 +42,9 @@ class QuestionBank(Document):
 		if self.answer_type in CHOICE_TYPES:
 			options = [o.strip() for o in (self.options or "").splitlines() if o.strip()]
 			if len(options) < 2:
-				frappe.throw(_("Give at least two options (one per line) for a {0} question.").format(self.answer_type))
+				frappe.throw(
+					_("Give at least two options (one per line) for a {0} question.").format(self.answer_type)
+				)
 			if len(set(options)) != len(options):
 				frappe.throw(_("Options must be different from each other."))
 			self.options = "\n".join(options)
@@ -69,14 +71,22 @@ class QuestionBank(Document):
 	def validate_unique_number(self):
 		"""Question numbers repeat across forms, but not within one."""
 		clash = frappe.db.exists(
-			"Question Bank", {"for_doctype": self.for_doctype, "question_no": self.question_no, "name": ["!=", self.name]}
+			"Question Bank",
+			{"for_doctype": self.for_doctype, "question_no": self.question_no, "name": ["!=", self.name]},
 		)
 		if clash:
-			frappe.throw(_("{0} already has a question numbered {1}.").format(frappe.bold(self.for_doctype), frappe.bold(self.question_no)))
+			frappe.throw(
+				_("{0} already has a question numbered {1}.").format(
+					frappe.bold(self.for_doctype), frappe.bold(self.question_no)
+				)
+			)
 
 	def validate_display_conditions(self):
 		"""'Display depends on': a field of a doctype, a condition and (for = / !=) a value."""
-		for prefix, label in (("show_if", _("Display depends on")), ("section_show_if", _("Section display depends on"))):
+		for prefix, label in (
+			("show_if", _("Display depends on")),
+			("section_show_if", _("Section display depends on")),
+		):
 			doctype = self.get(f"{prefix}_doctype")
 			if not doctype:
 				for key in ("field", "value"):
@@ -84,7 +94,11 @@ class QuestionBank(Document):
 				continue
 			fieldname = (self.get(f"{prefix}_field") or "").strip()
 			if not fieldname or not frappe.get_meta(doctype).has_field(fieldname):
-				frappe.throw(_("{0}: {1} has no field {2}.").format(label, frappe.bold(doctype), frappe.bold(fieldname or "-")))
+				frappe.throw(
+					_("{0}: {1} has no field {2}.").format(
+						label, frappe.bold(doctype), frappe.bold(fieldname or "-")
+					)
+				)
 			operator = self.get(f"{prefix}_operator") or "="
 			value = (self.get(f"{prefix}_value") or "").strip()
 			if operator in ("=", "!=") and not value:
@@ -97,7 +111,10 @@ class QuestionBank(Document):
 		"""Everyone in a section follows the section's own display condition."""
 		if not self.section_group:
 			return
-		values = {f"section_show_if_{key}": self.get(f"section_show_if_{key}") for key in ("doctype", "field", "operator", "value")}
+		values = {
+			f"section_show_if_{key}": self.get(f"section_show_if_{key}")
+			for key in ("doctype", "field", "operator", "value")
+		}
 		values["section_depends_on_question"] = self.section_depends_on_question
 		values["section_depends_on_answer"] = self.section_depends_on_answer
 		frappe.db.set_value(

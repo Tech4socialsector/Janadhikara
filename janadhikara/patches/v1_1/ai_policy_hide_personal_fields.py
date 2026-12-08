@@ -22,7 +22,9 @@ def execute():
 					have[field].handling = "Hidden"
 					changed = True
 			else:
-				doc.append("field_rules", {"policy_field": field, "handling": "Hidden", "reason": "personal detail"})
+				doc.append(
+					"field_rules", {"policy_field": field, "handling": "Hidden", "reason": "personal detail"}
+				)
 				changed = True
 		if changed:
 			doc.save(ignore_permissions=True)

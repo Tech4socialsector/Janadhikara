@@ -35,7 +35,9 @@ def _text(value):
 
 def add_table(title, columns, rows):
 	if not isinstance(columns, list) or not columns or len(columns) > MAX_TABLE_COLUMNS:
-		frappe.throw(_("A table needs between 1 and {0} columns.").format(MAX_TABLE_COLUMNS), frappe.ValidationError)
+		frappe.throw(
+			_("A table needs between 1 and {0} columns.").format(MAX_TABLE_COLUMNS), frappe.ValidationError
+		)
 	if not isinstance(rows, list) or not rows:
 		frappe.throw(_("A table needs at least one row."), frappe.ValidationError)
 	clean_rows = []
@@ -44,7 +46,9 @@ def add_table(title, columns, rows):
 			frappe.throw(_("Each table row must be a list of cells."), frappe.ValidationError)
 		cells = [_text(cell) for cell in list(row)[: len(columns)]]
 		clean_rows.append(cells + [""] * (len(columns) - len(cells)))
-	_blocks().append({"type": "table", "title": _text(title), "columns": [_text(c) for c in columns], "rows": clean_rows})
+	_blocks().append(
+		{"type": "table", "title": _text(title), "columns": [_text(c) for c in columns], "rows": clean_rows}
+	)
 	return {"ok": True, "shown": "table", "rows": len(clean_rows)}
 
 
@@ -60,9 +64,13 @@ def _number(value):
 
 def add_chart(title, chart_type, labels, series, unit=None):
 	if chart_type not in CHART_TYPES:
-		frappe.throw(_("Chart type must be one of: {0}.").format(", ".join(CHART_TYPES)), frappe.ValidationError)
+		frappe.throw(
+			_("Chart type must be one of: {0}.").format(", ".join(CHART_TYPES)), frappe.ValidationError
+		)
 	if not isinstance(labels, list) or not labels or len(labels) > MAX_CHART_POINTS:
-		frappe.throw(_("A chart needs between 1 and {0} labels.").format(MAX_CHART_POINTS), frappe.ValidationError)
+		frappe.throw(
+			_("A chart needs between 1 and {0} labels.").format(MAX_CHART_POINTS), frappe.ValidationError
+		)
 	if not isinstance(series, list) or not series or len(series) > MAX_SERIES:
 		frappe.throw(_("A chart needs between 1 and {0} series.").format(MAX_SERIES), frappe.ValidationError)
 	clean_series = []
@@ -70,13 +78,22 @@ def add_chart(title, chart_type, labels, series, unit=None):
 		if not isinstance(item, dict) or not isinstance(item.get("data"), list):
 			frappe.throw(_("Each series needs a name and a list of values."), frappe.ValidationError)
 		data = [_number(v) for v in item["data"][: len(labels)]]
-		clean_series.append({"name": _text(item.get("name")) or _("Value"), "data": data + [0] * (len(labels) - len(data))})
+		clean_series.append(
+			{"name": _text(item.get("name")) or _("Value"), "data": data + [0] * (len(labels) - len(data))}
+		)
 	if chart_type in ("pie", "donut"):
 		clean_series = clean_series[:1]
 		if any(v < 0 for v in clean_series[0]["data"]):
 			frappe.throw(_("A pie chart cannot have negative values."), frappe.ValidationError)
 	_blocks().append(
-		{"type": "chart", "chart": chart_type, "title": _text(title), "unit": _text(unit), "labels": [_text(l) for l in labels], "series": clean_series}
+		{
+			"type": "chart",
+			"chart": chart_type,
+			"title": _text(title),
+			"unit": _text(unit),
+			"labels": [_text(l) for l in labels],
+			"series": clean_series,
+		}
 	)
 	return {"ok": True, "shown": "chart"}
 
@@ -95,6 +112,10 @@ def collect():
 				"rows": [[rehydrate(cell) for cell in row] for row in block["rows"]],
 			}
 		else:
-			block = {**block, "title": rehydrate(block["title"]), "labels": [rehydrate(l) for l in block["labels"]]}
+			block = {
+				**block,
+				"title": rehydrate(block["title"]),
+				"labels": [rehydrate(l) for l in block["labels"]],
+			}
 		out.append(block)
 	return out

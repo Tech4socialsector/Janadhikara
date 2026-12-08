@@ -106,7 +106,11 @@ def build_context(doctype, name):
 	ctx[doctype] = doc
 	household = None
 	if doctype == individual_doctype() and doc.get("household"):
-		household = frappe.get_doc(household_doctype(), doc.household) if frappe.db.exists(household_doctype(), doc.household) else None
+		household = (
+			frappe.get_doc(household_doctype(), doc.household)
+			if frappe.db.exists(household_doctype(), doc.household)
+			else None
+		)
 	elif doctype == household_doctype():
 		household = doc
 	if household:
@@ -150,7 +154,13 @@ def evaluate_scheme(scheme, ctx):
 			actual = _field_value(doc, rule.rule_field)
 			result = check(rule.operator, actual, rule.value)
 		groups.setdefault(cint(rule.group_no) or 1, []).append(
-			{"label": rule_label(rule), "result": result, "actual": None if actual is None else str(actual), "field": rule.rule_field, "doctype": rule.rule_doctype}
+			{
+				"label": rule_label(rule),
+				"result": result,
+				"actual": None if actual is None else str(actual),
+				"field": rule.rule_field,
+				"doctype": rule.rule_doctype,
+			}
 		)
 
 	group_results = []
@@ -184,7 +194,9 @@ def scheme_applies_here(scheme):
 
 
 def schemes_for(applies_to):
-	names = frappe.get_all("Entitlement Scheme", filters={"enabled": 1, "applies_to": applies_to}, pluck="name")
+	names = frappe.get_all(
+		"Entitlement Scheme", filters={"enabled": 1, "applies_to": applies_to}, pluck="name"
+	)
 	out = []
 	for name in names:
 		scheme = frappe.get_doc("Entitlement Scheme", name)
@@ -201,7 +213,12 @@ def _title(doc):
 
 
 def _save_match(scheme, doc, eligibility, details):
-	existing = frappe.db.get_value("Entitlement Match", {"scheme": scheme.name, "target_doctype": doc.doctype, "target": doc.name}, ["name", "stage"], as_dict=True)
+	existing = frappe.db.get_value(
+		"Entitlement Match",
+		{"scheme": scheme.name, "target_doctype": doc.doctype, "target": doc.name},
+		["name", "stage"],
+		as_dict=True,
+	)
 	missing = []
 	for group in details:
 		for row in group["rows"]:
@@ -218,7 +235,15 @@ def _save_match(scheme, doc, eligibility, details):
 	if existing:
 		frappe.db.set_value("Entitlement Match", existing.name, values, update_modified=False)
 		return existing.name
-	match = frappe.get_doc({"doctype": "Entitlement Match", "scheme": scheme.name, "target_doctype": doc.doctype, "target": doc.name, **values})
+	match = frappe.get_doc(
+		{
+			"doctype": "Entitlement Match",
+			"scheme": scheme.name,
+			"target_doctype": doc.doctype,
+			"target": doc.name,
+			**values,
+		}
+	)
 	match.insert(ignore_permissions=True)
 	return match.name
 
@@ -228,7 +253,13 @@ def refresh_record(doctype, name):
 	if not frappe.db.exists(doctype, name):
 		delete_matches_for(doctype, name)
 		return
-	applies_to = "Individual" if doctype == individual_doctype() else "Household" if doctype == household_doctype() else None
+	applies_to = (
+		"Individual"
+		if doctype == individual_doctype()
+		else "Household"
+		if doctype == household_doctype()
+		else None
+	)
 	if not applies_to:
 		return
 	ctx = build_context(doctype, name)
@@ -238,7 +269,16 @@ def refresh_record(doctype, name):
 		eligibility, details = evaluate_scheme(scheme, ctx)
 		kept.add(_save_match(scheme, doc, eligibility, details))
 	# a scheme that no longer applies (switched off, closed, rules removed) leaves no stale match behind, unless it has been applied for
-	for match in frappe.get_all("Entitlement Match", filters={"target_doctype": doctype, "target": name, "name": ["not in", list(kept) or [""]], "stage": ["in", ["", None]]}, pluck="name"):
+	for match in frappe.get_all(
+		"Entitlement Match",
+		filters={
+			"target_doctype": doctype,
+			"target": name,
+			"name": ["not in", list(kept) or [""]],
+			"stage": ["in", ["", None]],
+		},
+		pluck="name",
+	):
 		frappe.delete_doc("Entitlement Match", match, ignore_permissions=True, force=True)
 
 
@@ -249,7 +289,9 @@ def refresh_scheme(scheme_name):
 	scheme = frappe.get_doc("Entitlement Scheme", scheme_name)
 	doctype = individual_doctype() if scheme.applies_to == "Individual" else household_doctype()
 	if not scheme_applies_here(scheme):
-		for match in frappe.get_all("Entitlement Match", filters={"scheme": scheme.name, "stage": ["in", ["", None]]}, pluck="name"):
+		for match in frappe.get_all(
+			"Entitlement Match", filters={"scheme": scheme.name, "stage": ["in", ["", None]]}, pluck="name"
+		):
 			frappe.delete_doc("Entitlement Match", match, ignore_permissions=True, force=True)
 		return
 	for name in frappe.get_all(doctype, pluck="name"):
@@ -264,7 +306,9 @@ def refresh_scheme(scheme_name):
 
 
 def delete_matches_for(doctype, name):
-	for match in frappe.get_all("Entitlement Match", filters={"target_doctype": doctype, "target": name}, pluck="name"):
+	for match in frappe.get_all(
+		"Entitlement Match", filters={"target_doctype": doctype, "target": name}, pluck="name"
+	):
 		frappe.delete_doc("Entitlement Match", match, ignore_permissions=True, force=True)
 
 

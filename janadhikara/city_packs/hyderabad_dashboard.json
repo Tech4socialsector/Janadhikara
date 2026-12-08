@@ -234,15 +234,13 @@
   },
   {
    "key": "flood",
-   "title": "Flood risk",
+   "title": "Flood-prone settlements",
    "kind": "donut",
    "op": "counts",
    "field": "q8_1_is_the_settlement_flood_prone",
    "order": [
-    "Very High",
-    "High",
-    "Medium",
-    "Low"
+    "Yes",
+    "No"
    ]
   },
   {

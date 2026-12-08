@@ -2,7 +2,11 @@ import frappe
 
 from janadhikara.menu import ENTITLEMENTS, _doctype
 
-ITEMS = [("Entitlement Scheme", "Schemes"), ("Entitlement Match", "Eligible Schemes"), ("Entitlement Application", "Applications")]
+ITEMS = [
+	("Entitlement Scheme", "Schemes"),
+	("Entitlement Match", "Eligible Schemes"),
+	("Entitlement Application", "Applications"),
+]
 
 
 def execute():
@@ -22,15 +26,28 @@ def execute():
 			doc.flags.ignore_permissions = True
 			doc.save()
 	if not frappe.db.exists("App Module Group", ENTITLEMENTS):
-		last = frappe.db.sql("select max(sort_order) from `tabApp Module Group` where group_name != 'Help & Support'")[0][0] or 3
+		last = (
+			frappe.db.sql(
+				"select max(sort_order) from `tabApp Module Group` where group_name != 'Help & Support'"
+			)[0][0]
+			or 3
+		)
 		frappe.get_doc(
 			{
-				"doctype": "App Module Group", "group_name": ENTITLEMENTS, "enabled": 1, "icon": "gift", "color": "Red", "use_sidebar": 0,
-				"description": "Schemes people can apply for, who is eligible and their applications.", "sort_order": last + 1,
+				"doctype": "App Module Group",
+				"group_name": ENTITLEMENTS,
+				"enabled": 1,
+				"icon": "gift",
+				"color": "Red",
+				"use_sidebar": 0,
+				"description": "Schemes people can apply for, who is eligible and their applications.",
+				"sort_order": last + 1,
 				"items": [_doctype(d, label) for d, label in ITEMS if frappe.db.exists("DocType", d)],
 			}
 		).insert(ignore_permissions=True)
 		# Help & Support stays last
 		if frappe.db.exists("App Module Group", "Help & Support"):
-			frappe.db.set_value("App Module Group", "Help & Support", "sort_order", last + 2, update_modified=False)
+			frappe.db.set_value(
+				"App Module Group", "Help & Support", "sort_order", last + 2, update_modified=False
+			)
 	frappe.db.commit()

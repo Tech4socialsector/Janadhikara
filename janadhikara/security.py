@@ -12,7 +12,9 @@ def add_security_headers(response=None, request=None):
 	headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
 	headers.setdefault("X-Frame-Options", "SAMEORIGIN")
 	# The app uses the camera (photos), microphone (voice input) and location (maps) on its own pages only.
-	headers.setdefault("Permissions-Policy", "camera=(self), microphone=(self), geolocation=(self), payment=()")
+	headers.setdefault(
+		"Permissions-Policy", "camera=(self), microphone=(self), geolocation=(self), payment=()"
+	)
 	if request is not None and (request.is_secure or request.headers.get("X-Forwarded-Proto") == "https"):
 		headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 	path = getattr(request, "path", "") or ""
@@ -29,7 +31,14 @@ def add_security_headers(response=None, request=None):
 PROGRAMME_ROLES = {"System Manager", "Program Coordinator", "Program Manager"}
 from janadhikara.patna import PATNA_RECORDS
 
-PARTNER_FIELD = {"Household Profile": "partner_organization", "Settlement": "partner_organization", "HYD Settlement Profile": "partner_organization", "HYD Household Profile": "partner_organization", "HYD Individual Profile": "partner_organization", "Individual Profile": "implementing_org"}
+PARTNER_FIELD = {
+	"Household Profile": "partner_organization",
+	"Settlement": "partner_organization",
+	"HYD Settlement Profile": "partner_organization",
+	"HYD Household Profile": "partner_organization",
+	"HYD Individual Profile": "partner_organization",
+	"Individual Profile": "implementing_org",
+}
 PARTNER_FIELD.update({doctype: "partner_organization" for doctype in PATNA_RECORDS})
 
 
@@ -162,7 +171,10 @@ def enforce_own_partner(doc):
 		return
 	value = doc.get(PARTNER_FIELD[doc.doctype])
 	if value and value != partner:
-		frappe.throw(frappe._("You can only work with records of your own partner organisation."), frappe.PermissionError)
+		frappe.throw(
+			frappe._("You can only work with records of your own partner organisation."),
+			frappe.PermissionError,
+		)
 
 
 def can_read_parent(parenttype, parent):
@@ -190,7 +202,12 @@ import re
 _SECRET_PATTERNS = (
 	(re.compile(r"Bearer\s+[A-Za-z0-9._\-]{8,}"), "Bearer [hidden]"),
 	(re.compile(r"\bsk-[A-Za-z0-9_\-]{12,}"), "[hidden key]"),
-	(re.compile(r"(?i)((?:api[_-]?key|authorization|x-api-key|secret|password)['\"]?\s*[:=]\s*['\"]?)([^'\"\s,}\]]{6,})"), r"\1[hidden]"),
+	(
+		re.compile(
+			r"(?i)((?:api[_-]?key|authorization|x-api-key|secret|password)['\"]?\s*[:=]\s*['\"]?)([^'\"\s,}\]]{6,})"
+		),
+		r"\1[hidden]",
+	),
 )
 
 

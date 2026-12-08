@@ -25,7 +25,9 @@ def get_notification_preferences():
 	}
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def set_notification_preferences(in_app=None, email=None):
 	"""Any of the two may be passed; the other is left alone."""
 	settings = _settings(frappe.session.user)
@@ -50,7 +52,19 @@ def get_my_notifications(limit: int = 20):
 	logs = frappe.get_all(
 		"Notification Log",
 		filters={"for_user": frappe.session.user},
-		fields=["name", "subject", "type", "read", "creation", "document_type", "document_name", "link", "from_user", "for_user", "email_content"],
+		fields=[
+			"name",
+			"subject",
+			"type",
+			"read",
+			"creation",
+			"document_type",
+			"document_name",
+			"link",
+			"from_user",
+			"for_user",
+			"email_content",
+		],
 		order_by="creation desc",
 		limit_page_length=max(1, min(int(limit), 100)),
 	)

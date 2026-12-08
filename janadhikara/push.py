@@ -118,14 +118,21 @@ def save_push_subscription(endpoint: str, user_agent: str | None = None):
 		frappe.db.set_value("Push Subscription", existing, "user", user)
 		return existing
 	doc = frappe.get_doc(
-		{"doctype": "Push Subscription", "user": user, "endpoint": endpoint, "user_agent": (user_agent or "")[:140]}
+		{
+			"doctype": "Push Subscription",
+			"user": user,
+			"endpoint": endpoint,
+			"user_agent": (user_agent or "")[:140],
+		}
 	).insert(ignore_permissions=True)
 	return doc.name
 
 
 @frappe.whitelist(methods=["POST"])
 def remove_push_subscription(endpoint: str):
-	name = frappe.db.get_value("Push Subscription", {"endpoint": endpoint, "user": frappe.session.user}, "name")
+	name = frappe.db.get_value(
+		"Push Subscription", {"endpoint": endpoint, "user": frappe.session.user}, "name"
+	)
 	if name:
 		frappe.delete_doc("Push Subscription", name, ignore_permissions=True)
 
@@ -136,7 +143,9 @@ def notification_created(doc, method=None):
 	from frappe.desk.doctype.notification_settings.notification_settings import is_notifications_enabled
 
 	if doc.for_user and is_notifications_enabled(doc.for_user):
-		frappe.enqueue("janadhikara.push.send_to_user", user=doc.for_user, enqueue_after_commit=True, queue="short")
+		frappe.enqueue(
+			"janadhikara.push.send_to_user", user=doc.for_user, enqueue_after_commit=True, queue="short"
+		)
 
 
 def send_to_user(user: str):
@@ -158,7 +167,9 @@ def send_to_user(user: str):
 			if response.status_code in (404, 410):  # the browser dropped this subscription
 				frappe.delete_doc("Push Subscription", sub.name, ignore_permissions=True)
 			elif response.status_code >= 400:
-				frappe.log_error(f"Push to {sub.name} failed: {response.status_code} {response.text[:200]}", "Web Push")
+				frappe.log_error(
+					f"Push to {sub.name} failed: {response.status_code} {response.text[:200]}", "Web Push"
+				)
 		except Exception:
 			frappe.log_error(title="Web Push failed")
 	frappe.db.commit()

@@ -12,12 +12,14 @@ class AIDataPolicy(Document):
 	def validate(self):
 		if self.enabled and self.target_doctype in ALWAYS_BLOCKED:
 			frappe.throw(
-				_("{0} can never be made available to the assistant - it holds access, configuration or the assistant's own guardrails.").format(
-					frappe.bold(self.target_doctype)
-				)
+				_(
+					"{0} can never be made available to the assistant - it holds access, configuration or the assistant's own guardrails."
+				).format(frappe.bold(self.target_doctype))
 			)
 		if self.can_write and not self.can_read:
-			frappe.throw(_("The assistant can't edit records it isn't allowed to read - tick Can Read as well."))
+			frappe.throw(
+				_("The assistant can't edit records it isn't allowed to read - tick Can Read as well.")
+			)
 		self.max_rows = min(max(frappe.utils.cint(self.max_rows) or 20, 1), MAX_ROWS_HARD)
 
 		meta = frappe.get_meta(self.target_doctype)
@@ -30,7 +32,9 @@ class AIDataPolicy(Document):
 					)
 				)
 			if row.policy_field in seen:
-				frappe.throw(_("Row {0}: {1} is listed more than once.").format(row.idx, frappe.bold(row.policy_field)))
+				frappe.throw(
+					_("Row {0}: {1} is listed more than once.").format(row.idx, frappe.bold(row.policy_field))
+				)
 			seen.add(row.policy_field)
 
 	def on_update(self):

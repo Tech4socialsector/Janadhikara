@@ -72,7 +72,12 @@ ITEM_ICONS = {
 
 
 def _doctype(name, label=None, icon=None):
-	return {"item_type": "DocType", "doctype_name": name, "label": label, "icon": icon or ITEM_ICONS.get(name)}
+	return {
+		"item_type": "DocType",
+		"doctype_name": name,
+		"label": label,
+		"icon": icon or ITEM_ICONS.get(name),
+	}
 
 
 def _page(name, roles=None):
@@ -87,15 +92,54 @@ LEGACY = {DATA: ("Data Collection",), PROGRAMME: ("Programme Management",)}
 
 # The Home page, in this order. name, description, icon, colour, sidebar?, items
 GROUPS = [
-	(ADMIN, "Manage partners, masters and announcements.", "user-cog", "Orange", 1,
-		[_doctype("Partner Details", "Partner Profile"), _doctype("Announcement"), _doctype("AI Guide Section")]),
-	(PROGRAMME, "Plan, assign and track field work.", "list-checks", "Green", 0,
-		[_page("Dashboard"), _page("Worklist"), _page("Sync Data", SYNC_ROLES)]),
-	(DATA, "Collect, manage and track programme data.", "clipboard-list", "Blue", 0,
-		[_doctype("Settlement"), _doctype("Household Profile"), _doctype("Individual Profile")]),
-	(ENTITLEMENTS, "Schemes people can apply for, who is eligible and their applications.", "gift", "Red", 0,
-		[_doctype("Entitlement Scheme", "Schemes"), _doctype("Entitlement Match", "Eligible Schemes"), _doctype("Entitlement Application", "Applications")]),
-	("Help & Support", "Get help, raise issues and track requests.", "life-buoy", "Purple", 0, [_page("Help"), _page("Support")]),
+	(
+		ADMIN,
+		"Manage partners, masters and announcements.",
+		"user-cog",
+		"Orange",
+		1,
+		[
+			_doctype("Partner Details", "Partner Profile"),
+			_doctype("Announcement"),
+			_doctype("AI Guide Section"),
+		],
+	),
+	(
+		PROGRAMME,
+		"Plan, assign and track field work.",
+		"list-checks",
+		"Green",
+		0,
+		[_page("Dashboard"), _page("Worklist"), _page("Sync Data", SYNC_ROLES)],
+	),
+	(
+		DATA,
+		"Collect, manage and track programme data.",
+		"clipboard-list",
+		"Blue",
+		0,
+		[_doctype("Settlement"), _doctype("Household Profile"), _doctype("Individual Profile")],
+	),
+	(
+		ENTITLEMENTS,
+		"Schemes people can apply for, who is eligible and their applications.",
+		"gift",
+		"Red",
+		0,
+		[
+			_doctype("Entitlement Scheme", "Schemes"),
+			_doctype("Entitlement Match", "Eligible Schemes"),
+			_doctype("Entitlement Application", "Applications"),
+		],
+	),
+	(
+		"Help & Support",
+		"Get help, raise issues and track requests.",
+		"life-buoy",
+		"Purple",
+		0,
+		[_page("Help"), _page("Support")],
+	),
 ]
 # where a module of the old App Module Setting went
 OLD_MODULE_GROUP = {"Engine": ADMIN, "Masters": ADMIN, "Sync Data": PROGRAMME}
@@ -103,7 +147,9 @@ OLD_MODULE_GROUP = {"Engine": ADMIN, "Masters": ADMIN, "Sync Data": PROGRAMME}
 
 def find_group(name):
 	"""The group called `name` - or, on a site that still has the earlier name, that one."""
-	name = next((new for new, old in LEGACY.items() if name in old), name)  # an earlier name means the same group
+	name = next(
+		(new for new, old in LEGACY.items() if name in old), name
+	)  # an earlier name means the same group
 	for candidate in (name, *LEGACY.get(name, ())):
 		if frappe.db.exists("App Module Group", candidate):
 			return candidate
@@ -118,8 +164,15 @@ def ensure_module_groups():
 	for order, (name, description, icon, color, sidebar, items) in enumerate(GROUPS, start=1):
 		frappe.get_doc(
 			{
-				"doctype": "App Module Group", "group_name": name, "description": description, "icon": icon, "color": color,
-				"sort_order": order, "enabled": 1, "use_sidebar": sidebar, "items": items,
+				"doctype": "App Module Group",
+				"group_name": name,
+				"description": description,
+				"icon": icon,
+				"color": color,
+				"sort_order": order,
+				"enabled": 1,
+				"use_sidebar": sidebar,
+				"items": items,
 			}
 		).insert(ignore_permissions=True)
 	frappe.db.commit()
@@ -132,10 +185,18 @@ def ensure_master_sidebar():
 		return
 	from janadhikara.city_pack import city_module, display_name, replacement_doctypes
 
-	modules = [MASTERS] + ([city_module()] if city_module() else [])  # a city's own masters are listed on its site
+	modules = [MASTERS] + (
+		[city_module()] if city_module() else []
+	)  # a city's own masters are listed on its site
 	doctypes = frappe.get_all(
 		"DocType",
-		filters={"module": ["in", modules], "istable": 0, "issingle": 0, "custom": 0, "name": ["not in", ["HYD Settlement Profile", *replacement_doctypes()]]},
+		filters={
+			"module": ["in", modules],
+			"istable": 0,
+			"issingle": 0,
+			"custom": 0,
+			"name": ["not in", ["HYD Settlement Profile", *replacement_doctypes()]],
+		},
 		pluck="name",
 		order_by="name asc",
 	)
@@ -149,7 +210,16 @@ def ensure_master_sidebar():
 
 	changed = False
 	# a city's replacement doctypes (its Settlement, Household, Individual Profile) sit with the others in their group, not here
-	kept = [row for row in group.items or [] if not (row.item_type == "DocType" and row.doctype_name in own and row.doctype_name not in ("Partner Details",) and _is_master_row(row))]
+	kept = [
+		row
+		for row in group.items or []
+		if not (
+			row.item_type == "DocType"
+			and row.doctype_name in own
+			and row.doctype_name not in ("Partner Details",)
+			and _is_master_row(row)
+		)
+	]
 	if len(kept) != len(group.items or []):
 		group.set("items", kept)
 		changed = True
@@ -170,7 +240,16 @@ def ensure_master_sidebar():
 		if doctype in listed:
 			continue
 		label, route = shown(doctype)
-		group.append("items", {"item_type": "DocType", "doctype_name": doctype, "icon": ITEM_ICONS.get(doctype), "label": label, "route": route})
+		group.append(
+			"items",
+			{
+				"item_type": "DocType",
+				"doctype_name": doctype,
+				"icon": ITEM_ICONS.get(doctype),
+				"label": label,
+				"route": route,
+			},
+		)
 		changed = True
 	if changed:
 		group.flags.ignore_permissions = True
@@ -189,7 +268,12 @@ def _admin_group():
 
 def _is_master_row(row):
 	"""A row Administration got only because it was a master (so it can be dropped when it becomes a city replacement)."""
-	return row.doctype_name not in ("Partner Details", "Announcement", "AI Guide Section", "AI Guide Instruction")
+	return row.doctype_name not in (
+		"Partner Details",
+		"Announcement",
+		"AI Guide Section",
+		"AI Guide Instruction",
+	)
 
 
 def apply_icons():

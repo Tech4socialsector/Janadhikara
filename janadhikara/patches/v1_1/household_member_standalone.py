@@ -32,6 +32,9 @@ def execute():
 	if frappe.db.exists("App Module Setting", setting):
 		doc = frappe.get_doc("App Module Setting", setting)
 		if not any(i.doctype_name == "Individual Profile" for i in doc.doctypes):
-			doc.append("doctypes", {"item_type": "Link", "doctype_name": "Individual Profile", "label": "Individual Profile"})
+			doc.append(
+				"doctypes",
+				{"item_type": "Link", "doctype_name": "Individual Profile", "label": "Individual Profile"},
+			)
 			doc.save(ignore_permissions=True)
 	frappe.db.commit()

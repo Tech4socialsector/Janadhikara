@@ -8,7 +8,10 @@ from frappe.model.document import Document
 from frappe.utils import getdate, today
 
 from janadhikara.api import get_user_employee
-from janadhikara.hyderabad.doctype.hyd_household_profile.hyd_household_profile import refresh_profiles_match, sync_roster
+from janadhikara.hyderabad.doctype.hyd_household_profile.hyd_household_profile import (
+	refresh_profiles_match,
+	sync_roster,
+)
 from janadhikara.security import enforce_own_partner
 from janadhikara.validation import clear_hidden_answers, require_shown_answers
 
@@ -61,11 +64,15 @@ class HYDIndividualProfile(Document):
 		"""The settlement and partner follow the household (also for records made outside the form)."""
 		if not self.household:
 			return
-		settlement, partner = frappe.db.get_value(HOUSEHOLD, self.household, ["settlement", "partner_organization"]) or (None, None)
+		settlement, partner = frappe.db.get_value(
+			HOUSEHOLD, self.household, ["settlement", "partner_organization"]
+		) or (None, None)
 		self.settlement = self.settlement or settlement
 		self.partner_organization = self.partner_organization or partner
 		if self.partner_organization and not self.organization_name:
-			self.organization_name = frappe.db.get_value("Partner Details", self.partner_organization, "organization_name")
+			self.organization_name = frappe.db.get_value(
+				"Partner Details", self.partner_organization, "organization_name"
+			)
 
 	def capture_from_logged_in_user(self):
 		if not self.assigned_worker and frappe.session.user != "Guest":

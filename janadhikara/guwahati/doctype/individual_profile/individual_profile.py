@@ -49,7 +49,10 @@ class IndividualProfile(Document):
 		if not self.household:
 			return
 		household = frappe.db.get_value(
-			"Household Profile", self.household, ["hhid", "partner_organization", "settlement", "pregnant_woman", "person_with_disability"], as_dict=True
+			"Household Profile",
+			self.household,
+			["hhid", "partner_organization", "settlement", "pregnant_woman", "person_with_disability"],
+			as_dict=True,
 		)
 		if household:
 			self.hhid = household.hhid
@@ -89,5 +92,9 @@ def update_household_match(household, removing=None):
 	members = frappe.db.get_value("Household Profile", household, "member_count")
 	captured = frappe.db.count("Individual Profile", {"household": household}) - (1 if removing else 0)
 	frappe.db.set_value(
-		"Household Profile", household, "profiles_match_members", int(bool(members) and captured == members), update_modified=False
+		"Household Profile",
+		household,
+		"profiles_match_members",
+		int(bool(members) and captured == members),
+		update_modified=False,
 	)

@@ -55,12 +55,18 @@ def check_move(doc, old_status):
 	if old_status == new_status:
 		return
 	if old_status is None:
-		if new_status != "Identified" and not (frappe.flags.in_import or frappe.flags.in_patch or can_correct()):
+		if new_status != "Identified" and not (
+			frappe.flags.in_import or frappe.flags.in_patch or can_correct()
+		):
 			frappe.throw(_("A new application starts at {0}.").format(_("Identified")))
 	elif new_status not in allowed_moves(old_status):
-		frappe.throw(_("An application at {0} can move only to: {1}.").format(
-			_(old_status), ", ".join(_(s) for s in NEXT[old_status]) or _("nothing - it is finished")
-		))
+		frappe.throw(
+			_("An application at {0} can move only to: {1}.").format(
+				_(old_status), ", ".join(_(s) for s in NEXT[old_status]) or _("nothing - it is finished")
+			)
+		)
 	missing = missing_for(doc, new_status)
 	if missing:
-		frappe.throw(_("Before {0}:").format(_(new_status)) + "<br>" + "<br>".join(missing), title=_("Not ready yet"))
+		frappe.throw(
+			_("Before {0}:").format(_(new_status)) + "<br>" + "<br>".join(missing), title=_("Not ready yet")
+		)

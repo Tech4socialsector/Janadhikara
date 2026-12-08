@@ -7,7 +7,15 @@
 // and Also Uses are narrowed to the field types the chosen function accepts.
 // (The Vue app does the same - see DoctypeFieldPicker.vue.)
 
-const LAYOUT_TYPES = ["Section Break", "Column Break", "Tab Break", "HTML", "Heading", "Button", "Image"];
+const LAYOUT_TYPES = [
+	"Section Break",
+	"Column Break",
+	"Tab Break",
+	"HTML",
+	"Heading",
+	"Button",
+	"Image",
+];
 
 function field_options(doctype, allowed_types) {
 	return frappe
@@ -46,10 +54,18 @@ async function refresh_field_dropdowns(frm) {
 	const registry = await load_registry();
 	const func = registry[frm.doc.function_name] || {};
 
-	frm.set_df_property("trigger_field", "options", field_options(doctype, func.trigger_fieldtypes));
+	frm.set_df_property(
+		"trigger_field",
+		"options",
+		field_options(doctype, func.trigger_fieldtypes)
+	);
 	if (grid) {
 		grid.update_docfield_property("target_field", "options", field_options(doctype));
-		grid.update_docfield_property("input_field", "options", field_options(doctype, func.input_fieldtypes));
+		grid.update_docfield_property(
+			"input_field",
+			"options",
+			field_options(doctype, func.input_fieldtypes)
+		);
 	}
 	frm.refresh_field("trigger_field");
 }

@@ -1,4 +1,4 @@
-import { useCall } from 'frappe-ui'
+import { useCall } from "frappe-ui";
 
 // The built-in field functions and what each accepts/produces
 // (janadhikara.api.get_field_function_registry) - lets the field pickers on
@@ -9,8 +9,8 @@ import { useCall } from 'frappe-ui'
 // Shape: { "<Function>": { description, trigger_fieldtypes,
 //                          input_fieldtypes?, outputs: { key: { label, fieldtypes } } } }
 export const fieldFunctionRegistryResource = useCall({
-  url: '/api/v2/method/janadhikara.api.get_field_function_registry',
-  method: 'GET',
-  immediate: false,
-  cacheKey: 'janadhikara-field-function-registry',
-})
+	url: "/api/v2/method/janadhikara.api.get_field_function_registry",
+	method: "GET",
+	immediate: false,
+	cacheKey: "janadhikara-field-function-registry",
+});

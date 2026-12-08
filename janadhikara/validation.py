@@ -71,7 +71,7 @@ def validate_doc(doc, method=None):
 	if frappe.flags.in_install or frappe.flags.in_migrate or frappe.flags.in_patch:
 		return
 	meta = frappe.get_meta(doc.doctype)
-	if meta.module not in APP_MODULES or meta.issingle and doc.doctype == "DocType":
+	if meta.module not in APP_MODULES or (meta.issingle and doc.doctype == "DocType"):
 		return
 	errors = []
 	_check(doc, meta, errors, parent=True)
@@ -92,8 +92,15 @@ def _check(doc, meta, errors, parent, row_label=None):
 			continue
 		value = doc.get(fn)
 
-		if ft in ("Attach", "Attach Image") and isinstance(value, str) and value and not re.match(r"^(/files/|/private/files/|https?://)", value):
-			errors.append(prefix + _("{0} must be an uploaded file or a web address.").format(_(df.label or fn)))
+		if (
+			ft in ("Attach", "Attach Image")
+			and isinstance(value, str)
+			and value
+			and not re.match(r"^(/files/|/private/files/|https?://)", value)
+		):
+			errors.append(
+				prefix + _("{0} must be an uploaded file or a web address.").format(_(df.label or fn))
+			)
 			continue
 
 		if ft == "Data" and isinstance(value, str):
@@ -106,7 +113,9 @@ def _check(doc, meta, errors, parent, row_label=None):
 		values[fn] = value
 		label = _(df.label or fn)
 
-		if ft == "Data" and df.options == "Phone" or fn in ("mobile_number", "contact_number") and ft == "Data":
+		if (ft == "Data" and df.options == "Phone") or (
+			fn in ("mobile_number", "contact_number") and ft == "Data"
+		):
 			digits = re.sub(r"[\s\-()]", "", str(value))
 			digits = re.sub(r"^(\+?91|0)(?=\d{10}$)", "", digits)
 			if not MOBILE_RE.match(digits):
@@ -123,12 +132,14 @@ def _check(doc, meta, errors, parent, row_label=None):
 			low, high = RANGES.get(fn, (None if fn in SIGNED_OK else 0, 100 if ft == "Percent" else None))
 			if ft == "Percent":
 				low, high = (0, 100)
-			if low is not None and num < low or high is not None and num > high:
+			if (low is not None and num < low) or (high is not None and num > high):
 				errors.append(prefix + _range_message(label, low, high))
 		elif ft in ("Date", "Datetime") and fn in PAST_DATE_FIELDS:
 			if not parent or doc.is_new() or doc.has_value_changed(fn):
 				as_date = getdate(value)
-				if as_date > getdate(today()) or ft == "Datetime" and as_date == getdate(today()) and value > now_datetime():
+				if as_date > getdate(today()) or (
+					ft == "Datetime" and as_date == getdate(today()) and value > now_datetime()
+				):
 					errors.append(prefix + _("{0} can't be in the future.").format(label))
 				elif as_date.year < 1900:
 					errors.append(prefix + _("{0} is not a valid date.").format(label))

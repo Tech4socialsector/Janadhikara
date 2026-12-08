@@ -25,7 +25,9 @@ def _seed(doctype, field, values):
 
 
 def _renumber(doctype, prefix):
-	for index, name in enumerate(frappe.get_all(doctype, order_by="creation asc, name asc", pluck="name"), start=1):
+	for index, name in enumerate(
+		frappe.get_all(doctype, order_by="creation asc, name asc", pluck="name"), start=1
+	):
 		new = f"{prefix}{index:04d}"
 		if name != new:
 			frappe.rename_doc(doctype, name, new, force=True)

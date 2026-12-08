@@ -15,9 +15,13 @@ def execute():
 		for row in rows:
 			employee = frappe.db.get_value(
 				"Employee", {"parenttype": "Partner Details", "user": row.surveyor}, "name"
-			) or frappe.db.get_value("Employee", {"parenttype": "Partner Details", "email": row.surveyor}, "name")
+			) or frappe.db.get_value(
+				"Employee", {"parenttype": "Partner Details", "email": row.surveyor}, "name"
+			)
 			if employee:
-				frappe.db.set_value("Household Profile", row.name, "assigned_worker", employee, update_modified=False)
+				frappe.db.set_value(
+					"Household Profile", row.name, "assigned_worker", employee, update_modified=False
+				)
 
 	if frappe.db.exists("AI Data Policy", "Household Profile"):
 		policy = frappe.get_doc("AI Data Policy", "Household Profile")
@@ -26,7 +30,11 @@ def execute():
 		if not any(r.policy_field == "assigned_worker" for r in policy.field_rules):
 			policy.append(
 				"field_rules",
-				{"policy_field": "assigned_worker", "handling": "Read Only", "reason": "set from the signed-in user"},
+				{
+					"policy_field": "assigned_worker",
+					"handling": "Read Only",
+					"reason": "set from the signed-in user",
+				},
 			)
 		policy.save(ignore_permissions=True)
 	frappe.db.commit()

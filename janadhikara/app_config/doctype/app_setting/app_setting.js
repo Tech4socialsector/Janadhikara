@@ -1,3 +1,4 @@
+/* global maplibregl */
 // Copyright (c) 2026, tech4socialsector@azimpremjifoundation.org and contributors
 // For license information, please see license.txt
 
@@ -29,7 +30,9 @@ function load_maplibre() {
 		);
 	}
 	return new Promise((resolve, reject) => {
-		const script = Object.assign(document.createElement("script"), { src: `${MAPLIBRE}/maplibre-gl.js` });
+		const script = Object.assign(document.createElement("script"), {
+			src: `${MAPLIBRE}/maplibre-gl.js`,
+		});
 		script.onload = resolve;
 		script.onerror = reject;
 		document.head.appendChild(script);
@@ -38,13 +41,27 @@ function load_maplibre() {
 
 function box_geojson(bounds) {
 	const [[s, w], [n, e]] = bounds;
-	return { type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] };
+	return {
+		type: "Polygon",
+		coordinates: [
+			[
+				[w, s],
+				[e, s],
+				[e, n],
+				[w, n],
+				[w, s],
+			],
+		],
+	};
 }
 
 function pad_bounds(b) {
 	const dx = (b.getEast() - b.getWest()) * 0.08;
 	const dy = (b.getNorth() - b.getSouth()) * 0.08;
-	return [[b.getWest() - dx, b.getSouth() - dy], [b.getEast() + dx, b.getNorth() + dy]];
+	return [
+		[b.getWest() - dx, b.getSouth() - dy],
+		[b.getEast() + dx, b.getNorth() + dy],
+	];
 }
 
 function geojson_bounds(g) {
@@ -82,9 +99,21 @@ async function show_city_map(frm) {
 </div>`);
 	let map;
 	try {
-		map = new maplibregl.Map({ container: wrapper.find(".city-map")[0], style: MAP_STYLE, bounds: geojson_bounds(outline), fitBoundsOptions: { padding: 60, maxZoom: 13 }, maxBounds: pad_bounds(geojson_bounds(box)), minZoom: 9, cooperativeGestures: true });
+		map = new maplibregl.Map({
+			container: wrapper.find(".city-map")[0],
+			style: MAP_STYLE,
+			bounds: geojson_bounds(outline),
+			fitBoundsOptions: { padding: 60, maxZoom: 13 },
+			maxBounds: pad_bounds(geojson_bounds(box)),
+			minZoom: 9,
+			cooperativeGestures: true,
+		});
 	} catch (e) {
-		wrapper.html(`<p class="text-muted">${__("This browser cannot draw the map (WebGL is needed).")}</p>`);
+		wrapper.html(
+			`<p class="text-muted">${__(
+				"This browser cannot draw the map (WebGL is needed)."
+			)}</p>`
+		);
 		return;
 	}
 	frm.city_map = map;
@@ -92,12 +121,40 @@ async function show_city_map(frm) {
 	map.on("load", () => {
 		// Dim everything outside the city (the world with the city's outline cut out of it).
 		const parts = outline.type === "Polygon" ? [outline.coordinates] : outline.coordinates;
-		const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
-		map.addSource("outside", { type: "geojson", data: { type: "Feature", geometry: { type: "Polygon", coordinates: [world, ...parts.map((p) => p[0])] } } });
+		const world = [
+			[-180, -85],
+			[180, -85],
+			[180, 85],
+			[-180, 85],
+			[-180, -85],
+		];
+		map.addSource("outside", {
+			type: "geojson",
+			data: {
+				type: "Feature",
+				geometry: { type: "Polygon", coordinates: [world, ...parts.map((p) => p[0])] },
+			},
+		});
 		map.addSource("city", { type: "geojson", data: { type: "Feature", geometry: outline } });
-		map.addLayer({ id: "outside-dim", type: "fill", source: "outside", paint: { "fill-color": "#1f2937", "fill-opacity": 0.3 } });
-		map.addLayer({ id: "city-fill", type: "fill", source: "city", paint: { "fill-color": "#f06a60", "fill-opacity": 0.12 } });
-		map.addLayer({ id: "city-line", type: "line", source: "city", layout: { "line-join": "round" }, paint: { "line-color": "#c2271d", "line-width": 3 } });
+		map.addLayer({
+			id: "outside-dim",
+			type: "fill",
+			source: "outside",
+			paint: { "fill-color": "#1f2937", "fill-opacity": 0.3 },
+		});
+		map.addLayer({
+			id: "city-fill",
+			type: "fill",
+			source: "city",
+			paint: { "fill-color": "#f06a60", "fill-opacity": 0.12 },
+		});
+		map.addLayer({
+			id: "city-line",
+			type: "line",
+			source: "city",
+			layout: { "line-join": "round" },
+			paint: { "line-color": "#c2271d", "line-width": 3 },
+		});
 		const [lat, lng] = c.map_center;
 		new maplibregl.Marker({ color: "#d6001c" })
 			.setLngLat([lng, lat])

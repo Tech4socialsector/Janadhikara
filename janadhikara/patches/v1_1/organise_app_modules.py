@@ -39,7 +39,9 @@ def execute():
 		admin.label = "Administrator"
 		admin.icon = "user-cog"
 		if not any(r.doctype_name == "Partner Details" for r in admin.doctypes or []):
-			admin.append("doctypes", {"item_type": "Link", "doctype_name": "Partner Details", "icon": "building"})
+			admin.append(
+				"doctypes", {"item_type": "Link", "doctype_name": "Partner Details", "icon": "building"}
+			)
 		admin.flags.ignore_permissions = True
 		admin.save()
 	frappe.db.commit()

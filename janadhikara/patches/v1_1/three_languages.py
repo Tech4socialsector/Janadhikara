@@ -9,7 +9,7 @@ def execute():
 		if frappe.db.exists("Language", code):
 			frappe.db.set_value("Language", code, {"enabled": 1, "language_name": name})
 		else:
-			frappe.get_doc({"doctype": "Language", "language_code": code, "language_name": name, "enabled": 1}).insert(
-				ignore_permissions=True
-			)
+			frappe.get_doc(
+				{"doctype": "Language", "language_code": code, "language_name": name, "enabled": 1}
+			).insert(ignore_permissions=True)
 	frappe.db.set_value("Language", {"name": ["not in", list(KEEP)]}, "enabled", 0)

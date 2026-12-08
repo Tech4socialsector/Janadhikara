@@ -29,19 +29,27 @@ def execute():
 
 	# Title first, then status / priority..., then the description (as in the app).
 	meta = frappe.get_meta("ToDo")
-	others = [f for f in (meta.get("field_order") or [df.fieldname for df in meta.fields]) if f != "task_title"]
+	others = [
+		f for f in (meta.get("field_order") or [df.fieldname for df in meta.fields]) if f != "task_title"
+	]
 	frappe.make_property_setter(
 		{
 			"doctype": "ToDo",
 			"doctype_or_field": "DocType",
 			"property": "field_order",
-			"value": json.dumps(["task_title"] + others),
+			"value": json.dumps(["task_title", *others]),
 			"property_type": "Data",
 		},
 		ignore_validate=True,
 	)
 	frappe.make_property_setter(
-		{"doctype": "ToDo", "doctype_or_field": "DocType", "property": "title_field", "value": "task_title", "property_type": "Data"},
+		{
+			"doctype": "ToDo",
+			"doctype_or_field": "DocType",
+			"property": "title_field",
+			"value": "task_title",
+			"property_type": "Data",
+		},
 		ignore_validate=True,
 	)
 	frappe.clear_cache(doctype="ToDo")

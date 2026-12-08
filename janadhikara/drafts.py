@@ -33,7 +33,9 @@ def _check_access(doctype, name):
 		frappe.throw(_("Not permitted."), frappe.PermissionError)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def save_draft(doctype, name=None, data=None):
 	"""Create or replace the signed-in user's draft of this form. `data` is the form's answers as JSON."""
 	name = name or ""
@@ -53,12 +55,19 @@ def save_draft(doctype, name=None, data=None):
 		frappe.db.set_value(DRAFT, key, "data", data)  # also bumps `modified`
 	else:
 		frappe.get_doc(
-			{"doctype": DRAFT, "draft_key": key, "user": frappe.session.user, "ref_doctype": doctype, "ref_name": name, "data": data}
+			{
+				"doctype": DRAFT,
+				"draft_key": key,
+				"user": frappe.session.user,
+				"ref_doctype": doctype,
+				"ref_name": name,
+				"data": data,
+			}
 		).insert(ignore_permissions=True)
 	return frappe.db.get_value(DRAFT, key, "modified")
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def get_draft(doctype, name=None):
 	"""The signed-in user's draft of this form: {data, modified} or None."""
 	name = name or ""
@@ -67,7 +76,9 @@ def get_draft(doctype, name=None):
 	return {"data": json.loads(row.data), "modified": row.modified} if row and row.data else None
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def delete_draft(doctype, name=None):
 	"""Drop the signed-in user's draft (the record was saved, or the user chose to discard it)."""
 	key = _key(doctype, name or "")

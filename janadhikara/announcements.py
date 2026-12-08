@@ -13,9 +13,15 @@ def _audience_users(doc):
 		users = [row.user for row in doc.users or []]
 	elif doc.audience == "Specific Roles":
 		roles = [row.role for row in doc.roles or []]
-		users = frappe.get_all("Has Role", filters={"role": ["in", roles], "parenttype": "User"}, pluck="parent") if roles else []
+		users = (
+			frappe.get_all("Has Role", filters={"role": ["in", roles], "parenttype": "User"}, pluck="parent")
+			if roles
+			else []
+		)
 	else:
-		users = frappe.get_all("User", filters={"user_type": "System User"}, pluck="name", limit_page_length=MAX_RECIPIENTS)
+		users = frappe.get_all(
+			"User", filters={"user_type": "System User"}, pluck="name", limit_page_length=MAX_RECIPIENTS
+		)
 	if not users:
 		return []
 	return frappe.get_all(
@@ -27,7 +33,9 @@ def _audience_users(doc):
 
 
 def _already_notified(name):
-	return bool(frappe.db.exists("Notification Log", {"document_type": "Announcement", "document_name": name}))
+	return bool(
+		frappe.db.exists("Notification Log", {"document_type": "Announcement", "document_name": name})
+	)
 
 
 def notify(doc):

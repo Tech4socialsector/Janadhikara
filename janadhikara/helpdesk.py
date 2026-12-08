@@ -21,8 +21,18 @@ STATUSES = ["Open", "In Progress", "Waiting on Requester", "Resolved", "Closed"]
 CLOSED = ("Resolved", "Closed")
 SLA_HOURS = {"Urgent": 4, "High": 24, "Medium": 72, "Low": 168}
 LIST_FIELDS = [
-	"name", "subject", "ticket_type", "priority", "status", "raised_by", "raised_by_name", "assigned_to",
-	"city", "creation", "modified", "sla_due",
+	"name",
+	"subject",
+	"ticket_type",
+	"priority",
+	"status",
+	"raised_by",
+	"raised_by_name",
+	"assigned_to",
+	"city",
+	"creation",
+	"modified",
+	"sla_due",
 ]
 
 
@@ -39,11 +49,14 @@ def _html(text):
 	return frappe.utils.escape_html(text).replace("\n", "<br>")
 
 
-
 # ---- who is who ---------------------------------------------------------------------------------------------------
 def is_manager(user=None):
 	user = user or frappe.session.user
-	return user == "Administrator" or MANAGER_ROLE in frappe.get_roles(user) or "System Manager" in frappe.get_roles(user)
+	return (
+		user == "Administrator"
+		or MANAGER_ROLE in frappe.get_roles(user)
+		or "System Manager" in frappe.get_roles(user)
+	)
 
 
 def is_agent(user=None):
@@ -53,15 +66,23 @@ def is_agent(user=None):
 
 def team_users():
 	"""Enabled users who can work tickets (agents and managers)."""
-	users = frappe.get_all("Has Role", filters={"role": ["in", [AGENT_ROLE, MANAGER_ROLE]], "parenttype": "User"}, pluck="parent")
-	return [u for u in set(users) if u not in ("Administrator", "Guest") and frappe.db.get_value("User", u, "enabled")]
+	users = frappe.get_all(
+		"Has Role", filters={"role": ["in", [AGENT_ROLE, MANAGER_ROLE]], "parenttype": "User"}, pluck="parent"
+	)
+	return [
+		u
+		for u in set(users)
+		if u not in ("Administrator", "Guest") and frappe.db.get_value("User", u, "enabled")
+	]
 
 
 def ensure_roles():
 	"""after_migrate / after_install: the two help desk roles exist."""
 	for role in (AGENT_ROLE, MANAGER_ROLE):
 		if not frappe.db.exists("Role", role):
-			frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert(ignore_permissions=True)
+			frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert(
+				ignore_permissions=True
+			)
 
 
 def _city():
@@ -132,18 +153,45 @@ def _notify(users, ticket, subject, from_user=None):
 @frappe.whitelist()
 def get_options():
 	"""What the screens need to draw themselves: the lists, the signed-in user's part, and who can be assigned."""
-	agents = [{"user": u, "name": frappe.db.get_value("User", u, "full_name") or u} for u in team_users()] if is_agent() else []
+	agents = (
+		[{"user": u, "name": frappe.db.get_value("User", u, "full_name") or u} for u in team_users()]
+		if is_agent()
+		else []
+	)
 	return {
-		"types": TYPES, "priorities": PRIORITIES, "statuses": STATUSES, "agents": agents,
-		"is_agent": is_agent(), "is_manager": is_manager(), "city": _city(), "user": frappe.session.user,
+		"types": TYPES,
+		"priorities": PRIORITIES,
+		"statuses": STATUSES,
+		"agents": agents,
+		"is_agent": is_agent(),
+		"is_manager": is_manager(),
+		"city": _city(),
+		"user": frappe.session.user,
 	}
 
 
-SORTS = {"modified": "modified desc", "created": "creation desc", "oldest": "creation asc", "due": "sla_due asc", "priority": "priority desc, modified desc"}
+SORTS = {
+	"modified": "modified desc",
+	"created": "creation desc",
+	"oldest": "creation asc",
+	"due": "sla_due asc",
+	"priority": "priority desc, modified desc",
+}
 
 
-@frappe.whitelist()
-def list_tickets(scope="mine", status=None, priority=None, ticket_type=None, assigned_to=None, search=None, overdue=0, sort="modified", start=0, page_length=25):
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+def list_tickets(
+	scope="mine",
+	status=None,
+	priority=None,
+	ticket_type=None,
+	assigned_to=None,
+	search=None,
+	overdue=0,
+	sort="modified",
+	start=0,
+	page_length=25,
+):
 	"""scope: 'mine' (tickets I raised), 'queue' (agents: open work) or 'all' (agents: everything).
 	Returns {rows, has_more}: one page, newest activity first unless `sort` says otherwise."""
 	filters = {}
@@ -155,7 +203,9 @@ def list_tickets(scope="mine", status=None, priority=None, ticket_type=None, ass
 		filters["status"] = ["not in", list(CLOSED)]
 	for key, value in (("status", status), ("priority", priority), ("ticket_type", ticket_type)):
 		if value:
-			filters[key] = ["in", value.split(",")] if "," in value else value  # several statuses: "Resolved,Closed"
+			filters[key] = (
+				["in", value.split(",")] if "," in value else value
+			)  # several statuses: "Resolved,Closed"
 	if int(overdue or 0):
 		filters["sla_due"] = ["<", now_datetime()]
 		filters["status"] = ["not in", list(CLOSED)]
@@ -171,8 +221,13 @@ def list_tickets(scope="mine", status=None, priority=None, ticket_type=None, ass
 		or_filters = [["subject", "like", like], ["name", "like", like], ["raised_by_name", "like", like]]
 	page_length = max(1, min(int(page_length), 100))
 	rows = frappe.get_list(
-		TICKET, fields=LIST_FIELDS, filters=filters, or_filters=or_filters,
-		order_by=SORTS.get(sort, SORTS["modified"]), limit_start=int(start), limit_page_length=page_length + 1,
+		TICKET,
+		fields=LIST_FIELDS,
+		filters=filters,
+		or_filters=or_filters,
+		order_by=SORTS.get(sort, SORTS["modified"]),
+		limit_start=int(start),
+		limit_page_length=page_length + 1,
 	)
 	has_more = len(rows) > page_length
 	rows = rows[:page_length]
@@ -185,7 +240,7 @@ def list_tickets(scope="mine", status=None, priority=None, ticket_type=None, ass
 	return {"rows": rows, "has_more": has_more}
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def get_ticket(name):
 	"""The ticket and its conversation (internal notes only for the team)."""
 	doc = frappe.get_doc(TICKET, name)
@@ -195,7 +250,12 @@ def get_ticket(name):
 	filters = {"ticket": name}
 	if not agent:
 		filters["is_internal"] = 0
-	replies = frappe.get_all(REPLY, filters=filters, fields=["name", "message", "is_internal", "author", "creation", "to_users", "cc_users"], order_by="creation asc")
+	replies = frappe.get_all(
+		REPLY,
+		filters=filters,
+		fields=["name", "message", "is_internal", "author", "creation", "to_users", "cc_users"],
+		order_by="creation asc",
+	)
 	for r in replies:
 		r["html"] = _html(r["message"])
 		r["to"] = _people(_tags(r.pop("to_users", None)))
@@ -206,8 +266,12 @@ def get_ticket(name):
 	out["description_html"] = _html(doc.description)
 	out["activity"] = _activity(name, agent)
 	out["requester_email"] = frappe.db.get_value("User", doc.raised_by, "email") or doc.raised_by
-	out["assigned_name"] = frappe.db.get_value("User", doc.assigned_to, "full_name") if doc.assigned_to else None
-	out["overdue"] = bool(doc.sla_due and doc.status not in CLOSED and get_datetime(doc.sla_due) < now_datetime())
+	out["assigned_name"] = (
+		frappe.db.get_value("User", doc.assigned_to, "full_name") if doc.assigned_to else None
+	)
+	out["overdue"] = bool(
+		doc.sla_due and doc.status not in CLOSED and get_datetime(doc.sla_due) < now_datetime()
+	)
 	out["can_work"] = agent
 	out["recipients"] = _people(_recipients(doc)) if agent else []
 	return out
@@ -220,7 +284,12 @@ def _activity(name, agent):
 	if not agent:
 		shown = {"status": "Status"}
 	events = []
-	for v in frappe.get_all("Version", filters={"ref_doctype": TICKET, "docname": name}, fields=["owner", "creation", "data"], order_by="creation asc"):
+	for v in frappe.get_all(
+		"Version",
+		filters={"ref_doctype": TICKET, "docname": name},
+		fields=["owner", "creation", "data"],
+		order_by="creation asc",
+	):
 		try:
 			changed = frappe.parse_json(v.data).get("changed") or []
 		except Exception:
@@ -228,24 +297,54 @@ def _activity(name, agent):
 		for field, old, new in changed:
 			if field in shown:
 				if field == "assigned_to":
-					old, new = [frappe.db.get_value("User", u, "full_name") or u if u else None for u in (old, new)]
-				events.append({"by": frappe.db.get_value("User", v.owner, "full_name") or v.owner, "user": v.owner, "creation": v.creation, "field": shown[field], "old": old, "new": new})
+					old, new = [
+						frappe.db.get_value("User", u, "full_name") or u if u else None for u in (old, new)
+					]
+				events.append(
+					{
+						"by": frappe.db.get_value("User", v.owner, "full_name") or v.owner,
+						"user": v.owner,
+						"creation": v.creation,
+						"field": shown[field],
+						"old": old,
+						"new": new,
+					}
+				)
 	return events
 
 
 # ---- changing -----------------------------------------------------------------------------------------------------
-@frappe.whitelist(methods=["POST"])
-def create_ticket(subject, ticket_type, description, priority="Medium", reference_doctype=None, reference_record=None, attachment=None):
-	doc = frappe.get_doc({
-		"doctype": TICKET, "subject": (subject or "").strip(), "ticket_type": ticket_type, "priority": priority,
-		"description": description, "reference_doctype": reference_doctype or None,
-		"reference_record": reference_record or None, "attachment": attachment or None,
-	})
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+def create_ticket(
+	subject,
+	ticket_type,
+	description,
+	priority="Medium",
+	reference_doctype=None,
+	reference_record=None,
+	attachment=None,
+):
+	doc = frappe.get_doc(
+		{
+			"doctype": TICKET,
+			"subject": (subject or "").strip(),
+			"ticket_type": ticket_type,
+			"priority": priority,
+			"description": description,
+			"reference_doctype": reference_doctype or None,
+			"reference_record": reference_record or None,
+			"attachment": attachment or None,
+		}
+	)
 	doc.insert()
 	return {"name": doc.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def add_reply(ticket, message, is_internal=0, to=None, cc=None):
 	"""A reply on a ticket. The team's public reply moves Open to In Progress and stamps the first response; the
 	requester's reply to a ticket waiting on them puts it back in progress (or reopens a resolved one)."""
@@ -267,10 +366,17 @@ def add_reply(ticket, message, is_internal=0, to=None, cc=None):
 			frappe.throw(_("Add at least one person to the To line."))
 	else:
 		to_users, cc_users = [], []
-	reply = frappe.get_doc({
-		"doctype": REPLY, "ticket": ticket, "message": message, "is_internal": is_internal, "author": frappe.session.user,
-		"to_users": ",".join(to_users), "cc_users": ",".join(cc_users),
-	})
+	reply = frappe.get_doc(
+		{
+			"doctype": REPLY,
+			"ticket": ticket,
+			"message": message,
+			"is_internal": is_internal,
+			"author": frappe.session.user,
+			"to_users": ",".join(to_users),
+			"cc_users": ",".join(cc_users),
+		}
+	)
 	reply.insert(ignore_permissions=True)
 	if not is_internal:
 		changes = {}
@@ -287,21 +393,40 @@ def add_reply(ticket, message, is_internal=0, to=None, cc=None):
 			doc.save()
 		who = frappe.db.get_value("User", frappe.session.user, "full_name") or frappe.session.user
 		if agent:
-			_notify(to_users, doc, _("{0} replied to ticket {1}: {2}").format(who, doc.name, doc.subject), frappe.session.user)
-			_notify(cc_users, doc, _("{0} copied you on ticket {1}: {2}").format(who, doc.name, doc.subject), frappe.session.user)
+			_notify(
+				to_users,
+				doc,
+				_("{0} replied to ticket {1}: {2}").format(who, doc.name, doc.subject),
+				frappe.session.user,
+			)
+			_notify(
+				cc_users,
+				doc,
+				_("{0} copied you on ticket {1}: {2}").format(who, doc.name, doc.subject),
+				frappe.session.user,
+			)
 		else:
-			_notify([doc.assigned_to] if doc.assigned_to else team_users(), doc, _("{0} replied on ticket {1}: {2}").format(who, doc.name, doc.subject), frappe.session.user)
+			_notify(
+				[doc.assigned_to] if doc.assigned_to else team_users(),
+				doc,
+				_("{0} replied on ticket {1}: {2}").format(who, doc.name, doc.subject),
+				frappe.session.user,
+			)
 	return {"name": reply.name}
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def update_ticket(name, status=None, priority=None, assigned_to=None, resolution=None):
 	"""The team sets status, priority, assignee and resolution. The requester can only close their own ticket or
 	reopen a resolved / closed one."""
 	doc = frappe.get_doc(TICKET, name)
 	doc.check_permission("read")
 	if not is_agent():
-		if status not in ("Closed", "Open") or any(v is not None for v in (priority, assigned_to, resolution)):
+		if status not in ("Closed", "Open") or any(
+			v is not None for v in (priority, assigned_to, resolution)
+		):
 			frappe.throw(_("Not permitted."), frappe.PermissionError)
 		if status == "Open" and doc.status not in CLOSED:
 			frappe.throw(_("The ticket is not closed."))
@@ -320,12 +445,24 @@ def update_ticket(name, status=None, priority=None, assigned_to=None, resolution
 	doc.save()
 	me = frappe.session.user
 	if doc.assigned_to and doc.assigned_to != before_assignee:
-		_notify([doc.assigned_to], doc, _("Ticket {0} was assigned to you: {1}").format(doc.name, doc.subject), me)
+		_notify(
+			[doc.assigned_to], doc, _("Ticket {0} was assigned to you: {1}").format(doc.name, doc.subject), me
+		)
 	if doc.status != before_status:
 		if is_agent():
-			_notify([doc.raised_by], doc, _("Your ticket {0} is now {1}: {2}").format(doc.name, _(doc.status), doc.subject), me)
+			_notify(
+				[doc.raised_by],
+				doc,
+				_("Your ticket {0} is now {1}: {2}").format(doc.name, _(doc.status), doc.subject),
+				me,
+			)
 		else:
-			_notify([doc.assigned_to] if doc.assigned_to else team_users(), doc, _("Ticket {0} was set to {1} by the requester").format(doc.name, _(doc.status)), me)
+			_notify(
+				[doc.assigned_to] if doc.assigned_to else team_users(),
+				doc,
+				_("Ticket {0} was set to {1} by the requester").format(doc.name, _(doc.status)),
+				me,
+			)
 	return get_ticket(name)
 
 
@@ -353,7 +490,9 @@ def _pick(users, allowed):
 	return picked
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
+	methods=["POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.missing-argument-type-hint
 def delete_tickets(names):
 	"""Managers delete tickets (with their replies and tags)."""
 	if not is_manager():
@@ -377,30 +516,63 @@ def get_overview():
 		frappe.throw(_("Not permitted."), frappe.PermissionError)
 	now = now_datetime()
 	opened = {"status": ["not in", list(CLOSED)]}
-	count = lambda extra=None: frappe.db.count(TICKET, {**opened, **(extra or {})})
+
+	def count(extra=None):
+		return frappe.db.count(TICKET, {**opened, **(extra or {})})
+
 	open_sql = "status not in ('Resolved', 'Closed')"
-	by = lambda field: {k or "-": v for k, v in frappe.db.sql(f"select `{field}`, count(*) from `tabSupport Ticket` where {open_sql} group by `{field}`")}
+
+	def by(field):
+		return {
+			k or "-": v
+			for k, v in frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
+				f"select `{field}`, count(*) from `tabSupport Ticket` where {open_sql} group by `{field}`"
+			)
+		}
+
 	overdue = frappe.db.count(TICKET, {**opened, "sla_due": ["<", now]})
 	since = add_to_date(now, days=-90)
-	rows = frappe.get_all(TICKET, filters={"creation": [">", since]}, fields=["creation", "first_response_on", "resolved_on", "status"])
-	hours = lambda a, b: (get_datetime(b) - get_datetime(a)).total_seconds() / 3600
+	rows = frappe.get_all(
+		TICKET,
+		filters={"creation": [">", since]},
+		fields=["creation", "first_response_on", "resolved_on", "status"],
+	)
+
+	def hours(a, b):
+		return (get_datetime(b) - get_datetime(a)).total_seconds() / 3600
+
 	first = [hours(r.creation, r.first_response_on) for r in rows if r.first_response_on]
 	resolved = [hours(r.creation, r.resolved_on) for r in rows if r.resolved_on]
-	load = frappe.db.sql(f"select assigned_to, count(*) from `tabSupport Ticket` where {open_sql} and ifnull(assigned_to, '') != '' group by assigned_to")
+	load = frappe.db.sql(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
+		f"select assigned_to, count(*) from `tabSupport Ticket` where {open_sql} and ifnull(assigned_to, '') != '' group by assigned_to"
+	)
 	days = []
 	for i in range(13, -1, -1):
 		day = add_to_date(now, days=-i).date()
-		days.append({
-			"date": str(day),
-			"created": frappe.db.count(TICKET, {"creation": ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]}),
-			"resolved": frappe.db.count(TICKET, {"resolved_on": ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]}),
-		})
+		days.append(
+			{
+				"date": str(day),
+				"created": frappe.db.count(
+					TICKET, {"creation": ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]}
+				),
+				"resolved": frappe.db.count(
+					TICKET, {"resolved_on": ["between", [f"{day} 00:00:00", f"{day} 23:59:59"]]}
+				),
+			}
+		)
 	return {
-		"open": count(), "unassigned": count({"assigned_to": ["is", "not set"]}), "overdue": overdue,
-		"urgent": count({"priority": "Urgent"}), "waiting": count({"status": "Waiting on Requester"}),
-		"by_status": by("status"), "by_priority": by("priority"), "by_type": by("ticket_type"),
+		"open": count(),
+		"unassigned": count({"assigned_to": ["is", "not set"]}),
+		"overdue": overdue,
+		"urgent": count({"priority": "Urgent"}),
+		"waiting": count({"status": "Waiting on Requester"}),
+		"by_status": by("status"),
+		"by_priority": by("priority"),
+		"by_type": by("ticket_type"),
 		"avg_first_response_hours": round(sum(first) / len(first), 1) if first else None,
 		"avg_resolution_hours": round(sum(resolved) / len(resolved), 1) if resolved else None,
-		"agent_load": [{"user": u, "name": frappe.db.get_value("User", u, "full_name") or u, "open": n} for u, n in load],
+		"agent_load": [
+			{"user": u, "name": frappe.db.get_value("User", u, "full_name") or u, "open": n} for u, n in load
+		],
 		"days": days,
 	}

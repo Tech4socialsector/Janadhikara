@@ -25,7 +25,9 @@ def sync(doc):
 		_close(todo.name, "Closed" if doc.status in FINAL else "Cancelled")
 	if not user:
 		return
-	description = _("Follow up on the {0} application of {1}").format(_scheme_name(doc), doc.target_title or doc.target)
+	description = _("Follow up on the {0} application of {1}").format(
+		_scheme_name(doc), doc.target_title or doc.target
+	)
 	if kept:
 		frappe.db.set_value("ToDo", kept.name, {"date": doc.next_follow_up, "description": description})
 		return

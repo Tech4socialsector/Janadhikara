@@ -18,25 +18,60 @@ def execute():
 	# added some of these columns (Module Group, Show Sidebar, ...) simply does not have them: read what exists.
 	cols = set(frappe.db.get_table_columns("App Module Setting"))
 	want = ["module_group", "use_sidebar", "restrict_by_role", "sort_order"]
-	for module in frappe.get_all("App Module Setting", fields=["name"] + [c for c in want if c in cols], order_by="sort_order asc" if "sort_order" in cols else "creation asc"):
+	for module in frappe.get_all(
+		"App Module Setting",
+		fields=["name"] + [c for c in want if c in cols],
+		order_by="sort_order asc" if "sort_order" in cols else "creation asc",
+	):
 		name = module.name
 		wanted = module.get("module_group") or OLD_MODULE_GROUP.get(name) or DATA
-		target = find_group(wanted) or find_group(DATA) or frappe.db.get_value("App Module Group", {"use_sidebar": 0}, "name")
+		target = (
+			find_group(wanted)
+			or find_group(DATA)
+			or frappe.db.get_value("App Module Group", {"use_sidebar": 0}, "name")
+		)
 		group = frappe.get_doc("App Module Group", target)
 		if module.get("use_sidebar"):
 			group.use_sidebar = 1
-		role_rows = frappe.get_all("Has Role", filters={"parent": name, "parenttype": "App Module Setting", "parentfield": "roles"}, pluck="role", order_by="idx")
+		role_rows = frappe.get_all(
+			"Has Role",
+			filters={"parent": name, "parenttype": "App Module Setting", "parentfield": "roles"},
+			pluck="role",
+			order_by="idx",
+		)
 		roles = "\n".join(role_rows) if module.get("restrict_by_role") and role_rows else None
 		item_cols = set(frappe.db.get_table_columns("App Module DocType Item"))
-		rows = frappe.get_all("App Module DocType Item", filters={"parent": name}, fields=[c for c in ("item_type", "doctype_name", "label", "icon", "route", "child") if c in item_cols], order_by="idx")
+		rows = frappe.get_all(
+			"App Module DocType Item",
+			filters={"parent": name},
+			fields=[
+				c for c in ("item_type", "doctype_name", "label", "icon", "route", "child") if c in item_cols
+			],
+			order_by="idx",
+		)
 		have = {(r.item_type, r.doctype_name or r.page) for r in group.items or []}
 		for row in rows:
 			kind = row.get("item_type") or "Link"
 			if kind == "Link":
 				# a doctype this site no longer has (removed in an earlier release) cannot be listed
-				if not row.get("doctype_name") or ("DocType", row.doctype_name) in have or not frappe.db.exists("DocType", row.doctype_name):
+				if (
+					not row.get("doctype_name")
+					or ("DocType", row.doctype_name) in have
+					or not frappe.db.exists("DocType", row.doctype_name)
+				):
 					continue
-				group.append("items", {"item_type": "DocType", "doctype_name": row.doctype_name, "label": row.get("label"), "icon": row.get("icon"), "route": row.get("route"), "child": row.get("child"), "roles": roles})
+				group.append(
+					"items",
+					{
+						"item_type": "DocType",
+						"doctype_name": row.doctype_name,
+						"label": row.get("label"),
+						"icon": row.get("icon"),
+						"route": row.get("route"),
+						"child": row.get("child"),
+						"roles": roles,
+					},
+				)
 				have.add(("DocType", row.doctype_name))
 			elif kind == "Page":
 				page = ROUTE_PAGE.get(row.get("route"))
@@ -47,7 +82,16 @@ def execute():
 					if roles:
 						found[0].roles = roles  # the roles this site had set on the module
 				else:
-					group.append("items", {"item_type": "Page", "page": page, "label": row.get("label"), "icon": row.get("icon"), "roles": roles})
+					group.append(
+						"items",
+						{
+							"item_type": "Page",
+							"page": page,
+							"label": row.get("label"),
+							"icon": row.get("icon"),
+							"roles": roles,
+						},
+					)
 			elif kind in ("Section Break", "Spacer"):
 				group.append("items", {"item_type": kind, "label": row.get("label"), "icon": row.get("icon")})
 		group.flags.ignore_permissions = True

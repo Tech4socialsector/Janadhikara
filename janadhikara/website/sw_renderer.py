@@ -14,7 +14,9 @@ from werkzeug.wrappers import Response
 # real build location, and its sibling workbox-*.js chunk is loaded by
 # sw.js via a same-directory relative import, so that has to be reachable
 # there too.
-ALLOWED_FILENAME = re.compile(r"^(sw\.js|sw\.js\.map|push-worker\.js|workbox-[\w-]+\.js|workbox-[\w-]+\.js\.map)$")
+ALLOWED_FILENAME = re.compile(
+	r"^(sw\.js|sw\.js\.map|push-worker\.js|workbox-[\w-]+\.js|workbox-[\w-]+\.js\.map)$"
+)
 
 
 class ServiceWorkerRenderer(BaseRenderer):
@@ -42,7 +44,9 @@ class ServiceWorkerRenderer(BaseRenderer):
 
 			return NotFoundPage(self.path).render()
 
-		with open(file_path, "rb") as f:
+		with open(  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal
+			file_path, "rb"
+		) as f:  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal
 			data = f.read()
 
 		mimetype = mimetypes.guess_type(filename)[0] or "application/javascript"

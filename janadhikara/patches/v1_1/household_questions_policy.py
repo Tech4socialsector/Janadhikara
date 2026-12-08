@@ -12,7 +12,10 @@ def execute():
 	meta = frappe.get_meta("Household Profile")
 	policy.field_rules = [r for r in policy.field_rules if meta.has_field(r.policy_field)]
 	have = {r.policy_field for r in policy.field_rules}
-	for field, reason in (("question_answers", "questionnaire answers"), ("contact_number", "contact number")):
+	for field, reason in (
+		("question_answers", "questionnaire answers"),
+		("contact_number", "contact number"),
+	):
 		if meta.has_field(field) and field not in have:
 			policy.append("field_rules", {"policy_field": field, "handling": "Hidden", "reason": reason})
 	policy.save(ignore_permissions=True)
