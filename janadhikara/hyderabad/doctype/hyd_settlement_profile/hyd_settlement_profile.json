@@ -80,7 +80,7 @@
  "autoname": "HYD-SET-.####",
  "naming_rule": "Expression (old style)",
  "creation": "2026-11-16 15:00:00.000000",
- "modified": "2026-12-08 11:00:00.000000",
+ "modified": "2026-12-08 11:30:00.000000",
  "links": [
   {
    "group": "Households",
@@ -1357,12 +1357,14 @@
    "fieldname": "q10_4_reasons_for_your_recommendation",
    "fieldtype": "Small Text",
    "label": "10.4. Reasons for your recommendation",
-   "description": "The key reasons for recommending (or not recommending) the settlement for the proposed program, based on overall observations of vulnerability, living conditions, access to basic services and the needs of the community."
+   "description": "The key reasons for recommending (or not recommending) the settlement for the proposed program, based on overall observations of vulnerability, living conditions, access to basic services and the needs of the community.",
+   "depends_on": "eval:doc.q10_1_after_assessing_the_settlement_do_you==\"Yes\""
   },
   {
    "fieldname": "section_location_coordinates",
    "fieldtype": "Section Break",
-   "label": "10.5 Settlement Boundary / Location"
+   "label": "10.5 Settlement Boundary / Location",
+   "depends_on": "eval:doc.q10_1_after_assessing_the_settlement_do_you==\"Yes\""
   },
   {
    "description": "Reference point",
@@ -1393,14 +1395,16 @@
   {
    "fieldname": "section_break_location_point",
    "fieldtype": "Section Break",
-   "label": "10.6 Street Views"
+   "label": "10.6 Street Views",
+   "depends_on": "eval:doc.q10_1_after_assessing_the_settlement_do_you==\"Yes\""
   },
   {
    "description": "Capture clear photographs of the settlement, including streets and lanes, key community infrastructure, public facilities, and any vulnerable locations or conditions observed.",
    "fieldname": "street_view_photos",
    "fieldtype": "Table",
    "label": "10.6. Capture street views of the settlement",
-   "options": "Settlement Street Photo"
+   "options": "Settlement Street Photo",
+   "depends_on": "eval:doc.q10_1_after_assessing_the_settlement_do_you==\"Yes\""
   },
   {
    "fieldname": "section_record_status",

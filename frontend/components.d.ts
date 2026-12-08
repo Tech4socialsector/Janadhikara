@@ -55,6 +55,7 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SchemesPanel: typeof import('./src/components/SchemesPanel.vue')['default']
+    SectionSaveButton: typeof import('./src/components/SectionSaveButton.vue')['default']
     SelectionBar: typeof import('./src/components/SelectionBar.vue')['default']
     SettingsDialog: typeof import('./src/components/SettingsDialog.vue')['default']
     SettingsDoctypePanel: typeof import('./src/components/SettingsDoctypePanel.vue')['default']

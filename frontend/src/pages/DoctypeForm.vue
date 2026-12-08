@@ -1,6 +1,6 @@
 <template>
   <AppLayout>
-    <PageHeader>
+    <PageHeader sticky>
       <template #title>
         <div class="flex items-center gap-2">
           <Button variant="ghost" class="max-sm:hidden" @click="goBack">
